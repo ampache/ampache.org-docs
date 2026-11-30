@@ -214,20 +214,22 @@ These record the grid/table choice you make with the view toggle on a browse, so
 
 #### Interface -> Library
 
-| Preference                   | Description                                   | Default                | Type    | Access level |
-|------------------------------|-----------------------------------------------|------------------------|---------|--------------|
-| `album_group`                | Album - Group multiple disks                  | `1`                    | boolean | User         |
-| `album_release_type`         | Album - Group per release type                | `1`                    | boolean | User         |
-| `album_release_type_sort`    | Album - Group per release type sort           | `album,ep,live,single` | string  | User         |
-| `album_sort`                 | Album - Default sort                          | `default`              | string  | User         |
-| `external_links_bandcamp`    | Show Bandcamp search icon on library items    | `1`                    | boolean | User         |
-| `external_links_discogs`     | Show Discogs search icon on library items     | `1`                    | boolean | User         |
-| `external_links_duckduckgo`  | Show DuckDuckGo search icon on library items  | `1`                    | boolean | User         |
-| `external_links_google`      | Show Google search icon on library items      | `1`                    | boolean | User         |
-| `external_links_lastfm`      | Show Last.fm search icon on library items     | `1`                    | boolean | User         |
-| `external_links_musicbrainz` | Show MusicBrainz search icon on library items | `1`                    | boolean | User         |
-| `external_links_wikipedia`   | Show Wikipedia search icon on library items   | `1`                    | boolean | User         |
-| `libitem_contextmenu`        | Library item context menu                     | `1`                    | boolean | Default      |
+| Preference                    | Description                                                           | Default                | Type    | Access level |
+|-------------------------------|-----------------------------------------------------------------------|------------------------|---------|--------------|
+| `album_group`                 | Album - Group multiple disks                                          | `1`                    | boolean | User         |
+| `album_release_type`          | Album - Group per release type                                        | `1`                    | boolean | User         |
+| `album_release_type_sort`     | Album - Group per release type sort                                   | `album,ep,live,single` | string  | User         |
+| `album_sort`                  | Album - Default sort                                                  | `default`              | string  | User         |
+| `external_links_bandcamp`     | Show Bandcamp search icon on library items                            | `1`                    | boolean | User         |
+| `external_links_discogs`      | Show Discogs search icon on library items                             | `1`                    | boolean | User         |
+| `external_links_duckduckgo`   | Show DuckDuckGo search icon on library items                          | `1`                    | boolean | User         |
+| `external_links_google`       | Show Google search icon on library items                              | `1`                    | boolean | User         |
+| `external_links_lastfm`       | Show Last.fm search icon on library items                             | `1`                    | boolean | User         |
+| `external_links_musicbrainz`  | Show MusicBrainz search icon on library items                         | `1`                    | boolean | User         |
+| `external_links_wikipedia`    | Show Wikipedia search icon on library items                           | `1`                    | boolean | User         |
+| `libitem_contextmenu`         | Library item context menu                                             | `1`                    | boolean | Default      |
+| `rating_browse_filter`        | Hide low rated albums and artists from browse, random picks and stats | `0`                    | boolean | User         |
+| `rating_browse_minimum_stars` | Hide albums and artists rated this many stars or fewer                | `1`                    | integer | User         |
 
 Turning `album_group` **off** makes the album disk the browsing unit, so you browse and play individual disks instead of the whole album. API8 added `album_disk` methods so a client can see the same objects.
 
@@ -376,14 +378,15 @@ Ampache serves API versions 3, 4, 5, 6 and 8 at the same time. Turning one off d
 
 ### Playlist
 
-| Preference                   | Description                                        | Default   | Type    | Access level |
-|------------------------------|----------------------------------------------------|-----------|---------|--------------|
-| `demo_clear_sessions`        | Democratic - Clear votes for expired user sessions | `0`       | boolean | User         |
-| `extended_playlist_links`    | Show extended links for playlist media             | `0`       | boolean | User         |
-| `playlist_method`            | Playlist Method                                    | `default` | string  | Default      |
-| `playlist_type`              | Playlist Type                                      | `m3u`     | special | Admin        |
-| `show_playlist_media_parent` | Show Artist column on playlist media rows          | `0`       | boolean | User         |
-| `unique_playlist`            | Only add unique items to playlists                 | `0`       | boolean | User         |
+| Preference                   | Description                                                                | Default   | Type    | Access level |
+|------------------------------|----------------------------------------------------------------------------|-----------|---------|--------------|
+| `demo_clear_sessions`        | Democratic - Clear votes for expired user sessions                         | `0`       | boolean | User         |
+| `extended_playlist_links`    | Show extended links for playlist media                                     | `0`       | boolean | User         |
+| `playlist_method`            | Playlist Method                                                            | `default` | string  | Default      |
+| `playlist_type`              | Playlist Type                                                              | `m3u`     | special | Admin        |
+| `rating_skip_minimum_stars`  | Skip songs rated this many stars or fewer when playing an album (0 is off) | `0`       | integer | User         |
+| `show_playlist_media_parent` | Show Artist column on playlist media rows                                  | `0`       | boolean | User         |
+| `unique_playlist`            | Only add unique items to playlists                                         | `0`       | boolean | User         |
 
 **Playlist Type** is the file format Ampache generates on play — M3U, Simple M3U, PLS, ASX, XSPF or RAM. Different clients prefer different ones. It has no effect on Democratic or Localplay playback.
 
@@ -393,6 +396,8 @@ Ampache serves API versions 3, 4, 5, 6 and 8 at the same time. Turning one off d
 * `send` - send the playlist to the client each time something is added (not recommended for MPD)
 * `send_clear` - as `send`, but clear the playlist afterwards
 * `clear` - only send on the Play button, then clear
+
+`rating_skip_minimum_stars` skips songs you rated that many stars or fewer when you play an album. `0` turns it off.
 
 `unique_playlist` also decides whether a **collection** may hold the same object twice — collections deliberately reuse this preference rather than adding one of their own.
 

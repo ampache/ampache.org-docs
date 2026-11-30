@@ -371,9 +371,11 @@ Added:
 * `Transcode output format - Audio Default` / `- Video Default` / `- Web Player (overrides default)` / `- API (overrides default)` - per-player transcode format overrides
 * `Maximum transcode bitrate for dynamic downsampling in bps (0 = disabled)` / `Minimum transcode bitrate for dynamic downsampling in bps` - caps for your own dynamic downsampling
 * `Transcode bitrate - Web Player (overrides default)` / `- API (overrides default)` - per-player bitrate overrides
+* `Skip songs rated this many stars or fewer when playing an album (0 is off)` - skip songs you rated low when you play an album
 
 Changed:
 
+* `Hide low rated albums and artists from browse, random picks and stats` and `Hide albums and artists rated this many stars or fewer` are now your own preferences (Interface -> Library) instead of server config settings
 * `Show lyrics` is on by default for new users from Ampache 8.5.0. If you already had your own setting it is kept
 
 Your admin may also set `Lock this user into the mini player interface` on your account; it is an admin-only preference, so it will not appear in your own Options.

@@ -288,6 +288,8 @@ Ampache8 brings the first new database updates since the version split. They run
 * Per-user transcoding preferences `encode_target`, `encode_video_target`, `encode_player_webplayer_target`, `encode_player_api_target`, `max_bit_rate`, `min_bit_rate`, `transcode_bitrate_webplayer` and `transcode_bitrate_api` — see [Transcoding preferences moved per-user](#transcoding-preferences-moved-per-user)
 * `show_mood` (Show 'Moods' link in the main sidebar)
 * `hide_moods` (hide the Moods column in browses) — on by default
+* `rating_browse_filter` and `rating_browse_minimum_stars` — moved here from the config file
+* `rating_skip_minimum_stars` (skip songs rated this many stars or fewer when playing an album) — per user, `0` is off
 
 ### Preferences removed
 
@@ -769,7 +771,7 @@ Plugins that provided previews also lose their streaming half: `stream_song_prev
 
 ## Config changes
 
-Ampache7 shipped `config_version` 87. Ampache8 is on **95**, so run the config update after upgrading:
+Ampache7 shipped `config_version` 87. Ampache8 is on **105**, so run the config update after upgrading:
 
 ```shell
 php bin/cli admin:updateConfigFile -e
@@ -803,6 +805,8 @@ Two defaults flipped, so a config file that never set them behaves differently a
 ### Removed options
 
 `api_debug_handler` has been removed entirely.
+
+`rating_browse_filter` and `rating_browse_minimum_stars` are no longer config keys. They are now per-user preferences (Interface -> Library); `admin:updateConfigFile` removes them from your config.
 
 ## New Options
 
