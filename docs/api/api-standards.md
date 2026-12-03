@@ -6,23 +6,55 @@ description: "API documentation"
 
 ## API Standards
 
-Here are some basic standards that all Ampache API's should follow.
+These are the rules every API8 response follows, why they exist, and the exceptions that are known and kept.
 
-There will be inconsistencies between the current API's and we will be working on merging to a clear set of standards.
+API8 is intended to be the stable API for several years as is now marked as final.
+
+An Ampache API marked as final must follow these rules:
+
+* An existing method **never** changes what it already does. It can gain optional parameters and extra response fields.
+* A response field is never renamed, retyped, moved into a different shape or removed.
+* Error codes and the order errors are checked in do not change.
+* A deprecated parameter or method keeps working. The replacement is added beside it.
+* Anything that cannot be fixed without breaking a client waits for the net major release (API9) and is listed under [Known exceptions](#known-exceptions).
+
+API3 to API6 are already frozen. Nothing in this document changes how they answer.
 
 ## Rules regarding objects and data
 
-For now, here are a few basic rules that the API should follow:
-
-* ID is a string for all objects.
+* ID is a string for all objects, in every format.
 * Everything that has an ID should include this in the response.
 * All other integers are cast to int
 * Same thing for doubles
+* Booleans are `true`/`false` in JSON and `0`/`1` in XML.
 * null and empty values may be returned. (for example XML will always return an object but it may not have any value)
+
+**Why?** A client can key a map on `id` without checking its type, and a numeric field is always safe to do math on.
+
+These rules are checked, not just written down. `Api8StandardsTest` reads the OpenAPI spec and fails when an id is not a string,
+a date is the wrong format, a list lacks `total_count` or `md5`, or a single item is a list. The spec is itself checked against a live server by
+`verify_openapi_shapes.py`, and the XML builders against the JSON ones by `verify_live_xml.py`. An exception to the id, date, list or single-item rules is an allowlist
+entry in that test, so adding one means editing both.
+
+## Rules regarding lists and single items
+
+This is the rule that matters most for client authors.
+
+* A **list** is an object with `total_count`, `md5` and one key named for the type: `{"total_count": 2, "md5": "...", "song": [...]}`.
+* A **single item** is the item itself, a flat object: `{"id": "1", "name": "..."}`. It is never a list of one, it is not wrapped in a key, and it has no `total_count` or `md5`.
+* `total_count` is the size of the whole result before `limit` and `offset` are applied. It is never the size of the library. JSON and XML report the same number.
+* `md5` is a hash of the ids in the result. JSON and XML use the same ids.
+* Lists accept `limit` and `offset`. The default limit is 5000. A negative `limit` or `offset` is ignored.
+* A list with nothing in it is still a list, with `total_count` 0.
+* A few lists are bare, with no `total_count` or `md5`: `users`, `now_playing`, `timeline`, `last_shouts`, `democratic`, `sonic_match`, `preferences`, `search_rules` and `localplay_songs`. They are lists of records rather than library objects.
+
+**Why?** A single item and a list used to need different parsing for every type. With one rule a client has one code path for reading a list and one for reading an item.
+
+**XML** follows the same split. A list is `<total_count>`, `<md5>`, then repeated type elements. A single item is just the element. Both are inside `<root>`.
 
 ## XML attributes and elements
 
-* Any object that has an ID will add that as an attribute to the repsonse
+* Any object that has an ID will add that as an attribute to the response
 * All other information is to be returned as an element
 
 ```XML
@@ -61,10 +93,11 @@ The Ampache handshake method returns dates in ISO 8601
 }
 ```
 
-Podcasts and Podcast Episodes objects also return ISO dates for the following fields
+Podcasts, Podcast Episodes and Videos also return ISO dates for the following fields
 
 * podcast object "build_date" and "sync_date"
-* podcast_episode object "pubdate"
+* podcast_episode object "pubdate" and "last_played"
+* video object "last_played"
 
 ```JSON
 {
@@ -87,6 +120,48 @@ All remaining Ampache dates should be returned as an integer using Unix epoch ti
     "last_update": 1626835896
 }
 ```
+
+## Rules regarding errors and access
+
+* Every method checks the caller's access level first, then validates the parameters, then looks anything up.
+  A caller who may not use a method is refused before they learn whether an object exists.
+* A missing required parameter answers `4710`. An unknown id answers `4704`.
+* A failure is never an empty `200`. See [Errors](/docs/api/api-errors) for the codes.
+* An object a user is not allowed to see reports not found rather than access denied (collections work this way).
+* API8 maps an error onto an HTTP status as well as the error body. API3 to API6 always answer `200`.
+
+*Why:* checking access first stops a method leaking which ids exist, and one validation order means one set of error codes to handle.
+
+## Rules for changing the API
+
+* New methods are added to API8 only. Older versions never gain a method.
+* A new object type gets its own version-scoped lists. It is never appended to a type list that API5 and API6 also use,
+  because an older version cannot render it. `album_disk` is the pattern to copy.
+* A new parameter is optional and its default is the old behavior.
+* A new response field may appear in an object. Clients must ignore fields they do not know.
+* A deprecation names the replacement and says the old form still works. A removal version is only written down when removal
+  is decided. `playlist_remove_song` and the `filter` replacements for `catalog`, `id`, `username`, `url` and `oid`,
+  and `object_type` for `type`, are the ones decided for **API9**.
+* Every parameter and response a method has is documented in the OpenAPI spec and the method reference. Both are generated
+  and checked, so the docs cannot drift from the code.
+
+## Known exceptions
+
+These are where API8 does not follow the rules above. Each is kept on purpose because fixing it would change a response
+that clients already read. They are the first things to fix in API9.
+
+| Where | What is different | Rule it breaks | Why it stays |
+|---|---|---|---|
+| `bookmark`, `get_bookmark`, `bookmarks`, `bookmark_create`, `bookmark_edit` with `include` | The included `song`, `podcast_episode` or `video` is a one-element list inside the bookmark | A single item is a flat object | Clients read it as a list today, so changing it breaks them |
+| `collection_items`, `playlist_folder_items` | The container is wrapped in its own key (`{"collection": {...}}`) and its members are under `contents` | A single item is not wrapped in a key | The members are a mixed, ordered list that a flat object cannot hold |
+| `deleted_songs`, `deleted_videos`, `deleted_podcast_episodes` | Each item has its own `total_count`, which is its play count | `total_count` only describes a list | It is the stored play count and has always been there |
+| `localplay_songs` | `id` is an integer | ID is a string | It is the position in the playlist, not an object id |
+| `collection_items` | Each member's `track_id` is an integer | ID is a string | It is the membership row, and `collection_remove` and `collection_edit` take it as a number |
+| Handshake and `ping` `session_expire` | `0` for a perpetual session, an ISO date otherwise | A date is one format | A perpetual session never expires, so there is no date to give |
+| `song_tags` and other tag metadata maps | Values are strings, including numbers | Other integers are cast to int | The names and values are whatever the file tags hold |
+| Deprecated parameters (`catalog`, `id`, `username`, `url`, `oid`, `type`) | Still accepted next to `filter` and `object_type` | n/a | Nothing is removed before API9 |
+
+## History
 
 ### Tag is being renamed into Genre
 
