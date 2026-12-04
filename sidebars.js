@@ -213,6 +213,14 @@ const sidebars = {
         {type: 'link', label: 'Swagger API Spec', href: 'https://ampache.org/rest/swagger/'},
         'api/api-errors',
         'api/api-examples',
+        {
+          type: 'category',
+          label: 'Python Client',
+          link: {type: 'doc', id: 'api/python-client'},
+          items: [
+            'api/python-client-manual',
+          ],
+        },
         'api/api-changelog',
         {type: 'link', label: 'Access Control Lists', href: '/docs/configuration/acl'},
         'api/api-media-methods',
