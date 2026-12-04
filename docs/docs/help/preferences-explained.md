@@ -250,6 +250,7 @@ Turning `album_group` **off** makes the album disk the browsing unit, so you bro
 | `song_page_title`        | Show current song in Web player page title       | `1`     | boolean | User         |
 | `webplayer_confirmclose` | Confirmation when closing current playing window | `0`     | boolean | User         |
 | `webplayer_pausetabs`    | Auto-pause between tabs                          | `1`     | boolean | User         |
+| `webplayer_save_queue`   | Save the play queue so it can be resumed later   | `1`     | boolean | User         |
 
 `direct_play_limit` caps how many items a single play/add action may queue. Ampache8 resets an existing `0` (unlimited) to `500` on upgrade, because an unbounded queue on a large browse is what makes a page hang.
 

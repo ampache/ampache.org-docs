@@ -32,6 +32,12 @@ The waveform display was removed from the player bar; waveforms are still on son
 
 See [Ampache8 for Users](/docs/help/troubleshooting/ampache8-for-users#the-web-player-has-been-rebuilt) for screenshots and the rest of the player changes.
 
+## Saved play queues
+
+The web player saves its queue, the current song and your place in it, and offers to continue it the next time you sign in. A **Continue** button appears in the right bar when there is a saved queue to pick up. Your saved queues are listed in the **Play Queues** tab of your user page.
+
+Turn it off with the `Save the play queue so it can be resumed later` preference. See [Ampache8 for Users](/docs/help/troubleshooting/ampache8-for-users#pick-up-where-you-left-off-saved-play-queues) for what is kept and what is not.
+
 ## Lyrics
 
 The Lyrics button sits with the other action buttons, so it is there on every screen size, phones included. It opens a lyrics panel above the player bar. It shows the lyrics of the song that is playing and changes with the queue, and it stays open while you move around the site.

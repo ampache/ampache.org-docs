@@ -64,6 +64,21 @@ The player now shows the current title, artist, album and art, along with a live
 * The Flash and Aurora.js fallbacks are gone; the player is HTML5 only
 * The old `Authorize Flash Web Player`, `Authorize JavaScript decoder (Aurora.js)` and alternative `play2` playback preferences have been removed
 
+## Pick up where you left off: saved play queues
+
+The web player now saves what it is playing, so you can carry on after you sign out or switch device.
+
+* The queue, the song that was playing and how far into it you were are saved a couple of seconds after you play, pause or stop
+* When you sign in with an empty play queue, the saved queue is put back in the right bar and a **Continue** button appears under the other buttons
+* **Continue** starts the saved song from the second you left it. It does not start on its own, and it goes away once you play something, clear the queue or press it
+* Random picks, such as a random album or a random search, and Democratic play are kept too. They start again from the beginning, because a random pick has no place to return to. In the right bar they show as `Random Album: Name` or `Democratic: Name`
+
+Your saved queues are on your user page, in the **Play Queues** tab. There you can see what each queue holds, rename it, remove a single item, delete the queue, or press Play to continue it. Each client keeps one queue: the web player saves as `Ampache Web`, and a Subsonic or Ampache API client saves under its own name.
+
+If you do not want any of this, turn off `Save the play queue so it can be resumed later` in your preferences, under Interface, Player. The player then stops saving, sign in no longer refills the queue and Continue is hidden. Queues you already saved stay on the Play Queues tab until you delete them.
+
+Subsonic clients that use `savePlayQueue` and `getPlayQueue` share the same queues. A client that has not saved one of its own is given your latest.
+
 ## Browse your music by Folder
 
 There is a new **Folders** link at the top of the Browse sidebar.
