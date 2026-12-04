@@ -126,7 +126,7 @@ All remaining Ampache dates should be returned as an integer using Unix epoch ti
 * Every method checks the caller's access level first, then validates the parameters, then looks anything up.
   A caller who may not use a method is refused before they learn whether an object exists.
 * A missing required parameter answers `4710`. An unknown id answers `4704`.
-* A failure is never an empty `200`. See [Errors](/docs/api/api-errors) for the codes.
+* A failure is never an empty `200`. See [Errors](/api/api-errors) for the codes.
 * An object a user is not allowed to see reports not found rather than access denied (collections work this way).
 * API8 maps an error onto an HTTP status as well as the error body. API3 to API6 always answer `200`.
 
