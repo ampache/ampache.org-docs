@@ -150,16 +150,16 @@ All remaining Ampache dates should be returned as an integer using Unix epoch ti
 These are where API8 does not follow the rules above. Each is kept on purpose because fixing it would change a response
 that clients already read. They are the first things to fix in API9.
 
-| Where | What is different | Rule it breaks | Why it stays |
-|---|---|---|---|
-| `bookmark`, `get_bookmark`, `bookmarks`, `bookmark_create`, `bookmark_edit` with `include` | The included `song`, `podcast_episode` or `video` is a one-element list inside the bookmark | A single item is a flat object | Clients read it as a list today, so changing it breaks them |
-| `collection_items`, `playlist_folder_items` | The container is wrapped in its own key (`{"collection": {...}}`) and its members are under `contents` | A single item is not wrapped in a key | The members are a mixed, ordered list that a flat object cannot hold |
-| `deleted_songs`, `deleted_videos`, `deleted_podcast_episodes` | Each item has its own `total_count`, which is its play count | `total_count` only describes a list | It is the stored play count and has always been there |
-| `localplay_songs` | `id` is an integer | ID is a string | It is the position in the playlist, not an object id |
-| `collection_items` | Each member's `track_id` is an integer | ID is a string | It is the membership row, and `collection_remove` and `collection_edit` take it as a number |
-| Handshake and `ping` `session_expire` | `0` for a perpetual session, an ISO date otherwise | A date is one format | A perpetual session never expires, so there is no date to give |
-| `song_tags` and other tag metadata maps | Values are strings, including numbers | Other integers are cast to int | The names and values are whatever the file tags hold |
-| Deprecated parameters (`catalog`, `id`, `username`, `url`, `oid`, `type`) | Still accepted next to `filter` and `object_type` | n/a | Nothing is removed before API9 |
+| Where                                                                                      | What is different                                                                                      | Rule it breaks                        | Why it stays                                                                                |
+|--------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------|---------------------------------------|---------------------------------------------------------------------------------------------|
+| `bookmark`, `get_bookmark`, `bookmarks`, `bookmark_create`, `bookmark_edit` with `include` | The included `song`, `podcast_episode` or `video` is a one-element list inside the bookmark            | A single item is a flat object        | Clients read it as a list today, so changing it breaks them                                 |
+| `collection_items`, `playlist_folder_items`                                                | The container is wrapped in its own key (`{"collection": {...}}`) and its members are under `contents` | A single item is not wrapped in a key | The members are a mixed, ordered list that a flat object cannot hold                        |
+| `deleted_songs`, `deleted_videos`, `deleted_podcast_episodes`                              | Each item has its own `total_count`, which is its play count                                           | `total_count` only describes a list   | It is the stored play count and has always been there                                       |
+| `localplay_songs`                                                                          | `id` is an integer                                                                                     | ID is a string                        | It is the position in the playlist, not an object id                                        |
+| `collection_items`                                                                         | Each member's `track_id` is an integer                                                                 | ID is a string                        | It is the membership row, and `collection_remove` and `collection_edit` take it as a number |
+| Handshake and `ping` `session_expire`                                                      | `0` for a perpetual session, an ISO date otherwise                                                     | A date is one format                  | A perpetual session never expires, so there is no date to give                              |
+| `song_tags` and other tag metadata maps                                                    | Values are strings, including numbers                                                                  | Other integers are cast to int        | The names and values are whatever the file tags hold                                        |
+| Deprecated parameters (`catalog`, `id`, `username`, `url`, `oid`, `type`)                  | Still accepted next to `filter` and `object_type`                                                      | n/a                                   | Nothing is removed before API9                                                              |
 
 ## History
 
