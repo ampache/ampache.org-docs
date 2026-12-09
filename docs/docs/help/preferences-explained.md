@@ -141,7 +141,7 @@ Within a category, preferences are grouped by **subcategory** — the sub-headin
 
 ## Every preference
 
-Ampache8 ships **172** preferences. The tables below list all of them by category and subcategory, with the value a fresh install starts from and the access level required to change it.
+Ampache8 ships **173** preferences. The tables below list all of them by category and subcategory, with the value a fresh install starts from and the access level required to change it.
 
 The **Type** column is what the interface renders: `boolean` is an On/Off dropdown, `integer` and `string` are text inputs, `special` is a hand-built control (a theme list, a language list, a volume picker), and `transcoding` is an output-format picker filled from your configured `encode_args_<format>` keys.
 
@@ -348,14 +348,17 @@ Ampache serves API versions 3, 4, 5, 6 and 8 at the same time. Turning one off d
 
 #### Options -> Feature
 
-| Preference                  | Description           | Default | Type    | Access level    |
-|-----------------------------|-----------------------|---------|---------|-----------------|
-| `allow_democratic_playback` | Allow Democratic Play | `0`     | boolean | Admin           |
-| `allow_stream_playback`     | Allow Streaming       | `1`     | boolean | Admin           |
-| `allow_video`               | Allow Video Features  | `0`     | integer | Catalog Manager |
-| `download`                  | Allow Downloads       | `1`     | boolean | Admin           |
-| `geolocation`               | Allow Geolocation     | `0`     | integer | User            |
-| `share`                     | Allow Share           | `0`     | boolean | Admin           |
+| Preference                  | Description                | Default   | Type    | Access level    |
+|-----------------------------|----------------------------|-----------|---------|-----------------|
+| `allow_democratic_playback` | Allow Democratic Play      | `0`       | boolean | Admin           |
+| `allow_stream_playback`     | Allow Streaming            | `1`       | boolean | Admin           |
+| `allow_video`               | Allow Video Features       | `0`       | integer | Catalog Manager |
+| `download`                  | Allow Downloads            | `1`       | boolean | Admin           |
+| `geolocation`               | Allow Geolocation          | `0`       | integer | User            |
+| `share`                     | Allow Share                | `0`       | boolean | Admin           |
+| `wanted_notify`             | Wanted Notification Method | `message` | string  | User            |
+
+`wanted_notify` is how you are told about your [wanted albums](/docs/configuration/wanted#notifications): `message`, `email` or `both`.
 
 `download` covers single-item downloads; whole album/artist/playlist zips also need `allow_zip_download` in the config file.
 

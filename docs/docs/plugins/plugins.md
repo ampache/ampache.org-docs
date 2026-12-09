@@ -340,6 +340,18 @@ Description: Automatically download accepted Wanted List albums with Headphones.
 
 Version: 000001
 
+### slskd
+
+Description: Download accepted Wanted List albums through a slskd server, the Soulseek network daemon.
+
+This needs [slskd](https://github.com/slskd/slskd) running, because the official Soulseek desktop clients have no API for Ampache to use.
+
+Adds the `plugin:slskd:process` and `plugin:slskd:search` commands to `bin/cli`.
+
+Version: 000003
+
+See [Wanted Albums](/docs/configuration/wanted) for how an album gets from a search to your library.
+
 ## Geolocation Plugins
 
 Get and show a user's location.

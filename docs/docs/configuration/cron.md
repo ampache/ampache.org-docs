@@ -112,12 +112,28 @@ WantedBy=timers.target
 
 `docs/examples` carries a few more unit/timer pairs you can install the same way.
 
-| Unit | What it runs |
-|------|--------------|
-| `ampache_cron` | `run:cronProcess` — the cache preload above |
-| `ampache_podcasts` | `run:updateCatalog podcasts -a -g -i` — podcast feed sync |
-| `ampache_websocket` | `run:websocket`, needed by listen-along broadcasting |
-| `ampache_stats_consolidate` | `cleanup:consolidateStats -e` — **new in Ampache8** |
+| Unit                        | What it runs                                              |
+|-----------------------------|-----------------------------------------------------------|
+| `ampache_cron`              | `run:cronProcess` — the cache preload above               |
+| `ampache_podcasts`          | `run:updateCatalog podcasts -a -g -i` — podcast feed sync |
+| `ampache_websocket`         | `run:websocket`, needed by listen-along broadcasting      |
+| `ampache_stats_consolidate` | `cleanup:consolidateStats -e` — **new in Ampache8**       |
+
+### Wanted albums (Ampache8)
+
+The wanted list has two commands worth scheduling. They are not part of `run:cronProcess`, so they need a timer or crontab line of their own.
+
+| Command                | How often        | What it does                                                                          |
+|------------------------|------------------|---------------------------------------------------------------------------------------|
+| `wanted:scan`          | Daily            | Add and accept the missing albums of favorite artists.                                |
+| `plugin:slskd:process` | Every 15 minutes | Search for pending albums and follow the slskd downloads. Only with the slskd plugin. |
+
+```shell
+15 2 * * *   cd /var/www/html && php bin/cli wanted:scan
+*/15 * * * * cd /var/www/html && php bin/cli plugin:slskd:process
+```
+
+See [Wanted Albums](/docs/configuration/wanted).
 
 ### Play history consolidation (Ampache8)
 

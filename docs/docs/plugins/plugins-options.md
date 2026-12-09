@@ -263,27 +263,27 @@ Each plugin also has an `_ip_max` preference. It caps the same rolling window by
 
 ### Stream Bandwidth
 
-| Preference                        | Default | Set by          | Meaning                                                                                             |
-|------------------------------------|---------|-----------------|-------------------------------------------------------------------------------------------------------|
-| `stream_control_bandwidth_max`     | `1024`  | Content manager | Maximum bandwidth in **MB** allowed over the history window (the default `1024` is 1 GB).            |
-| `stream_control_bandwidth_days`    | `30`    | Content manager | The history window, in days, the limit is measured over.                                              |
-| `stream_control_bandwidth_ip_max`  | `-1`    | Content manager | Maximum bandwidth in **MB** allowed from one source IP over the history window, for public shares.   |
+| Preference                        | Default | Set by          | Meaning                                                                                            |
+|-----------------------------------|---------|-----------------|----------------------------------------------------------------------------------------------------|
+| `stream_control_bandwidth_max`    | `1024`  | Content manager | Maximum bandwidth in **MB** allowed over the history window (the default `1024` is 1 GB).          |
+| `stream_control_bandwidth_days`   | `30`    | Content manager | The history window, in days, the limit is measured over.                                           |
+| `stream_control_bandwidth_ip_max` | `-1`    | Content manager | Maximum bandwidth in **MB** allowed from one source IP over the history window, for public shares. |
 
 ### Stream Hits
 
-| Preference                    | Default | Set by          | Meaning                                                                    |
-|---------------------------------|---------|-----------------|-------------------------------------------------------------------------------|
-| `stream_control_hits_max`      | `-1`    | Content manager | Maximum number of streams allowed over the history window.                   |
-| `stream_control_hits_days`     | `30`    | Content manager | The history window, in days, the limit is measured over.                     |
-| `stream_control_hits_ip_max`   | `-1`    | Content manager | Maximum number of streams allowed from one source IP, for public shares.     |
+| Preference                   | Default | Set by          | Meaning                                                                  |
+|------------------------------|---------|-----------------|--------------------------------------------------------------------------|
+| `stream_control_hits_max`    | `-1`    | Content manager | Maximum number of streams allowed over the history window.               |
+| `stream_control_hits_days`   | `30`    | Content manager | The history window, in days, the limit is measured over.                 |
+| `stream_control_hits_ip_max` | `-1`    | Content manager | Maximum number of streams allowed from one source IP, for public shares. |
 
 ### Stream Time
 
-| Preference                    | Default | Set by          | Meaning                                                                        |
-|---------------------------------|---------|-----------------|-----------------------------------------------------------------------------------|
-| `stream_control_time_max`      | `-1`    | Content manager | Maximum listening time in minutes allowed over the history window.               |
-| `stream_control_time_days`     | `30`    | Content manager | The history window, in days, the limit is measured over.                          |
-| `stream_control_time_ip_max`   | `-1`    | Content manager | Maximum listening time in minutes from one source IP, for public shares.         |
+| Preference                   | Default | Set by          | Meaning                                                                  |
+|------------------------------|---------|-----------------|--------------------------------------------------------------------------|
+| `stream_control_time_max`    | `-1`    | Content manager | Maximum listening time in minutes allowed over the history window.       |
+| `stream_control_time_days`   | `30`    | Content manager | The history window, in days, the limit is measured over.                 |
+| `stream_control_time_ip_max` | `-1`    | Content manager | Maximum listening time in minutes from one source IP, for public shares. |
 
 ## Wanted Plugins
 
@@ -293,6 +293,46 @@ Each plugin also has an `_ip_max` preference. It caps the same rolling window by
 |----------------------|-----------|-----------|------------------------------------------|
 | `headphones_api_url` | _(empty)_ | Each user | The URL of your Headphones installation. |
 | `headphones_api_key` | _(empty)_ | Each user | Your Headphones API key.                 |
+
+### slskd
+
+This plugin talks to [slskd](https://github.com/slskd/slskd), a headless Soulseek client with a REST API. It does not work with the official Soulseek desktop clients or Nicotine+, which have no API. Only slskd is supported.
+
+| Preference         | Default   | Set by    | Meaning                                                                     |
+|--------------------|-----------|-----------|-----------------------------------------------------------------------------|
+| `slsk_url`         | _(empty)_ | Manager   | The address of your slskd server, such as `http://localhost:5030`.          |
+| `slsk_api_key`     | _(empty)_ | Manager   | An API key created in slskd.                                                |
+| `slsk_prefer_flac` | `1`       | Each user | Try FLAC folders first, then MP3. Turn it off to prefer MP3 and save space. |
+
+The plugin does nothing for a user until both the URL and the API key are set.
+
+For each accepted album the plugin searches slskd and picks one folder. It looks at:
+
+* The **track count** MusicBrainz lists for the release. A folder with the wrong number of tracks is not used.
+* The **path**, which has to name the album, and the **artist**.
+* **Multi-disc** folders, which are joined, so `CD1` and `CD2` count as one album.
+
+When the first search finds nothing it tries again with plainer text. If MusicBrainz has not told Ampache the track count yet, the album waits for it. Without a track count a folder has to name the artist and hold at least four files, so singles are never taken for an album.
+
+Downloads stay in slskd's own downloads folder. Point a catalog at that folder, and once a catalog update adds the album it leaves the wanted list.
+
+The cron command `plugin:slskd:process` does the searching and follows the downloads, and tells the person who asked how it ended. A mixed or incomplete album is flagged in that message.
+
+To see why a folder was or was not chosen, without downloading anything, run the search by hand.
+
+```shell
+php bin/cli plugin:slskd:search "Some Artist" "Some Album"
+php bin/cli plugin:slskd:search "Some Artist" "Some Album" -m RELEASE_GROUP_ID
+```
+
+| Option           | Meaning                                                                 |
+|------------------|-------------------------------------------------------------------------|
+| `-m`, `--mbid`   | The MusicBrainz release group id, so folders are judged by track count. |
+| `-s`, `--search` | Search text to send to slskd instead of the artist and album.           |
+| `-u`, `--user`   | Use the slskd settings of this username.                                |
+| `-l`, `--limit`  | Most folders to list, `0` for all. Default 15.                          |
+
+Each folder is listed with its user, path, file count, format and a verdict that says why it was used or not. See [Wanted Albums](/docs/configuration/wanted) for the whole flow.
 
 ## Geolocation Plugins
 

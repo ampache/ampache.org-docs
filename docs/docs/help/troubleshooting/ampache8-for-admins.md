@@ -316,6 +316,26 @@ Ampache8 brings the first new database updates since the version split. They run
 
 **NOTE** The `object_type` enum updates also delete orphaned rows that reference an invalid object type. This is bad data cleanup but it is destructive, so back up your database before updating.
 
+## Wanted albums and the slskd plugin
+
+The wanted list now goes from an artist name to a downloaded album. See [Wanted Albums](/docs/configuration/wanted) for the full flow and the settings.
+
+* Turn it on with `wanted = "true"` and pick the types a scan asks for with `wanted_types`.
+* The new **slskd** plugin downloads accepted albums through [slskd](https://github.com/slskd/slskd). It needs the slskd address and an API key in its [plugin options](/docs/plugins/plugins-options#slskd).
+* Two cron jobs do the work, `wanted:scan` and `plugin:slskd:process`. Neither is part of `run:cronProcess`, so see [Cron](/docs/configuration/cron#wanted-albums-ampache8).
+* Plugins can now add `bin/cli` commands named `plugin:<name>:<action>` and deliver notifications, see [Writing Plugins](/docs/plugins/writing-plugins).
+* MusicBrainz answers are kept for a week in a new table, so looking at an artist again does not ask MusicBrainz again.
+
+The database updates add:
+
+| Update | Change                                                                                                   |
+|--------|----------------------------------------------------------------------------------------------------------|
+| 860001 | New `wanted_download` table recording each download attempt                                              |
+| 860002 | New `wanted`.`track_min`, `track_max` and `artist_name` columns                                          |
+| 860003 | New `wanted_notify` preference                                                                           |
+| 860004 | New `musicbrainz_cache` table                                                                            |
+| 860005 | New `wanted`.`release_type` column, filled in as releases are listed, so older rows get it as you browse |
+
 ## Play history consolidation
 
 Large, long-running servers can end up with millions of rows in `object_count`. Ampache8 can now roll old detail rows up into summary counts.

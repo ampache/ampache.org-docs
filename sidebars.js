@@ -121,6 +121,7 @@ const sidebars = {
         'docs/configuration/multi-artist',
         'docs/configuration/broadcasts',
         'docs/configuration/podcasts',
+        'docs/configuration/wanted',
       ],
     },
     section('Using Ampache'),

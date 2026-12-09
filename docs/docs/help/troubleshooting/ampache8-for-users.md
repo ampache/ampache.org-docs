@@ -304,6 +304,18 @@ The `Limit direct play to...` preference no longer accepts unlimited; anyone set
 
 You can still raise the number in your Options if you need more.
 
+## Find the albums you are missing and have them fetched
+
+With `wanted` turned on, the **Missing Artists** search finds an artist by name on MusicBrainz and lists every release they made, with a **Type** column for Album, EP, Single and the rest. Add the ones you want to your wanted list.
+
+* The artist page lists every release type, so you can ask for a single by hand.
+* Mark artists as favorites and a nightly scan adds their missing albums for you, in the types your server asks for.
+* A manager accepts a request, or the server accepts it for you, and a plugin such as slskd downloads the album.
+* **Wanted Albums**, in the account section of your preferences sidebar, is your own list. Managers can **Ignore** an album to keep it listed without fetching it, and **Restore** it later.
+* You hear back by private message, email or both. Choose in **Preferences → Options → Feature → Wanted Notification Method**.
+
+See [Wanted Albums](/docs/configuration/wanted) for the whole flow.
+
 ## Sign in with OpenID Connect
 
 If your admin has configured a provider you will see a **Sign in with OpenID Connect** button on the login page. (That message may be customized)
