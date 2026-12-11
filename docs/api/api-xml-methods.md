@@ -608,30 +608,39 @@ Returns a list of `album`.
 
 Each `album` entry ([AlbumObject](#album)):
 
-| Field         | Type                                           | Nullable | Optional | Notes                                        |
-|---------------|------------------------------------------------|:--------:|:--------:|----------------------------------------------|
-| id            | string                                         |    NO    |    NO    |                                              |
-| name          | string                                         |   YES    |    NO    |                                              |
-| prefix        | string                                         |   YES    |    NO    |                                              |
-| basename      | string                                         |   YES    |    NO    |                                              |
-| artist        | object                                         |   YES    |   YES    | `{id, name, prefix, basename}`               |
-| artists       | array&lt;[NamedReference](#namedreference)&gt; |    NO    |   YES    | see [NamedReference](#namedreference) fields |
-| songartists   | array&lt;[NamedReference](#namedreference)&gt; |    NO    |   YES    | see [NamedReference](#namedreference) fields |
-| time          | integer                                        |    NO    |    NO    |                                              |
-| year          | integer                                        |    NO    |    NO    |                                              |
-| tracks        | array&lt;[SongObject](#url_to_song)&gt;        |    NO    |    NO    | see [SongObject](#url_to_song) fields        |
-| songcount     | integer                                        |    NO    |    NO    |                                              |
-| diskcount     | integer                                        |    NO    |    NO    |                                              |
-| type          | string                                         |   YES    |    NO    |                                              |
-| genre         | array&lt;[GenreReference](#genrereference)&gt; |    NO    |    NO    | see [GenreReference](#genrereference) fields |
-| art           | string                                         |   YES    |    NO    |                                              |
-| has_art       | boolean                                        |    NO    |    NO    |                                              |
-| flag          | boolean                                        |    NO    |    NO    |                                              |
-| rating        | integer                                        |   YES    |    NO    |                                              |
-| averagerating | number                                         |   YES    |    NO    |                                              |
-| mbid          | string                                         |   YES    |    NO    |                                              |
-| mbid_group    | string                                         |   YES    |    NO    |                                              |
-| catalog       | string                                         |    NO    |    NO    |                                              |
+| Field          | Type                                           | Nullable | Optional | Notes                                        |
+|----------------|------------------------------------------------|:--------:|:--------:|----------------------------------------------|
+| id             | string                                         |    NO    |    NO    |                                              |
+| name           | string                                         |   YES    |    NO    |                                              |
+| prefix         | string                                         |   YES    |    NO    |                                              |
+| basename       | string                                         |   YES    |    NO    |                                              |
+| artist         | object                                         |   YES    |   YES    | `{id, name, prefix, basename}`               |
+| artists        | array&lt;[NamedReference](#namedreference)&gt; |    NO    |   YES    | see [NamedReference](#namedreference) fields |
+| songartists    | array&lt;[NamedReference](#namedreference)&gt; |    NO    |   YES    | see [NamedReference](#namedreference) fields |
+| time           | integer                                        |    NO    |    NO    |                                              |
+| year           | integer                                        |    NO    |    NO    |                                              |
+| tracks         | array&lt;[SongObject](#url_to_song)&gt;        |    NO    |    NO    | see [SongObject](#url_to_song) fields        |
+| songcount      | integer                                        |    NO    |    NO    |                                              |
+| diskcount      | integer                                        |    NO    |    NO    |                                              |
+| type           | string                                         |   YES    |    NO    |                                              |
+| genre          | array&lt;[GenreReference](#genrereference)&gt; |    NO    |    NO    | see [GenreReference](#genrereference) fields |
+| art            | string                                         |   YES    |    NO    |                                              |
+| has_art        | boolean                                        |    NO    |    NO    |                                              |
+| flag           | boolean                                        |    NO    |    NO    |                                              |
+| rating         | integer                                        |   YES    |    NO    |                                              |
+| averagerating  | number                                         |   YES    |    NO    |                                              |
+| mbid           | string                                         |   YES    |    NO    |                                              |
+| mbid_group     | string                                         |   YES    |    NO    |                                              |
+| catalog        | string                                         |    NO    |    NO    |                                              |
+| addition_time  | integer                                        |    NO    |    NO    |                                              |
+| last_played    | string                                         |   YES    |    NO    |                                              |
+| playcount      | integer                                        |    NO    |    NO    |                                              |
+| skipcount      | integer                                        |    NO    |    NO    |                                              |
+| original_year  | integer                                        |    NO    |    NO    |                                              |
+| release_status | string                                         |   YES    |    NO    |                                              |
+| barcode        | string                                         |   YES    |    NO    |                                              |
+| catalog_number | string                                         |   YES    |    NO    |                                              |
+| version        | string                                         |   YES    |    NO    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -662,30 +671,39 @@ This returns a single album based on the UID provided
 
 Returns a single object.
 
-| Field         | Type                                           | Nullable | Optional | Notes                                        |
-|---------------|------------------------------------------------|:--------:|:--------:|----------------------------------------------|
-| id            | string                                         |    NO    |    NO    |                                              |
-| name          | string                                         |   YES    |    NO    |                                              |
-| prefix        | string                                         |   YES    |    NO    |                                              |
-| basename      | string                                         |   YES    |    NO    |                                              |
-| artist        | object                                         |   YES    |   YES    | `{id, name, prefix, basename}`               |
-| artists       | array&lt;[NamedReference](#namedreference)&gt; |    NO    |   YES    | see [NamedReference](#namedreference) fields |
-| songartists   | array&lt;[NamedReference](#namedreference)&gt; |    NO    |   YES    | see [NamedReference](#namedreference) fields |
-| time          | integer                                        |    NO    |    NO    |                                              |
-| year          | integer                                        |    NO    |    NO    |                                              |
-| tracks        | array&lt;[SongObject](#url_to_song)&gt;        |    NO    |    NO    | see [SongObject](#url_to_song) fields        |
-| songcount     | integer                                        |    NO    |    NO    |                                              |
-| diskcount     | integer                                        |    NO    |    NO    |                                              |
-| type          | string                                         |   YES    |    NO    |                                              |
-| genre         | array&lt;[GenreReference](#genrereference)&gt; |    NO    |    NO    | see [GenreReference](#genrereference) fields |
-| art           | string                                         |   YES    |    NO    |                                              |
-| has_art       | boolean                                        |    NO    |    NO    |                                              |
-| flag          | boolean                                        |    NO    |    NO    |                                              |
-| rating        | integer                                        |   YES    |    NO    |                                              |
-| averagerating | number                                         |   YES    |    NO    |                                              |
-| mbid          | string                                         |   YES    |    NO    |                                              |
-| mbid_group    | string                                         |   YES    |    NO    |                                              |
-| catalog       | string                                         |    NO    |    NO    |                                              |
+| Field          | Type                                           | Nullable | Optional | Notes                                        |
+|----------------|------------------------------------------------|:--------:|:--------:|----------------------------------------------|
+| id             | string                                         |    NO    |    NO    |                                              |
+| name           | string                                         |   YES    |    NO    |                                              |
+| prefix         | string                                         |   YES    |    NO    |                                              |
+| basename       | string                                         |   YES    |    NO    |                                              |
+| artist         | object                                         |   YES    |   YES    | `{id, name, prefix, basename}`               |
+| artists        | array&lt;[NamedReference](#namedreference)&gt; |    NO    |   YES    | see [NamedReference](#namedreference) fields |
+| songartists    | array&lt;[NamedReference](#namedreference)&gt; |    NO    |   YES    | see [NamedReference](#namedreference) fields |
+| time           | integer                                        |    NO    |    NO    |                                              |
+| year           | integer                                        |    NO    |    NO    |                                              |
+| tracks         | array&lt;[SongObject](#url_to_song)&gt;        |    NO    |    NO    | see [SongObject](#url_to_song) fields        |
+| songcount      | integer                                        |    NO    |    NO    |                                              |
+| diskcount      | integer                                        |    NO    |    NO    |                                              |
+| type           | string                                         |   YES    |    NO    |                                              |
+| genre          | array&lt;[GenreReference](#genrereference)&gt; |    NO    |    NO    | see [GenreReference](#genrereference) fields |
+| art            | string                                         |   YES    |    NO    |                                              |
+| has_art        | boolean                                        |    NO    |    NO    |                                              |
+| flag           | boolean                                        |    NO    |    NO    |                                              |
+| rating         | integer                                        |   YES    |    NO    |                                              |
+| averagerating  | number                                         |   YES    |    NO    |                                              |
+| mbid           | string                                         |   YES    |    NO    |                                              |
+| mbid_group     | string                                         |   YES    |    NO    |                                              |
+| catalog        | string                                         |    NO    |    NO    |                                              |
+| addition_time  | integer                                        |    NO    |    NO    |                                              |
+| last_played    | string                                         |   YES    |    NO    |                                              |
+| playcount      | integer                                        |    NO    |    NO    |                                              |
+| skipcount      | integer                                        |    NO    |    NO    |                                              |
+| original_year  | integer                                        |    NO    |    NO    |                                              |
+| release_status | string                                         |   YES    |    NO    |                                              |
+| barcode        | string                                         |   YES    |    NO    |                                              |
+| catalog_number | string                                         |   YES    |    NO    |                                              |
+| version        | string                                         |   YES    |    NO    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -780,6 +798,9 @@ Each `song` entry ([SongObject](#url_to_song)):
 | replaygain_track_peak | number                                         |   YES    |    NO    |                                              |
 | r128_album_gain       | number                                         |   YES    |    NO    |                                              |
 | r128_track_gain       | number                                         |   YES    |    NO    |                                              |
+| addition_time         | integer                                        |    NO    |    NO    |                                              |
+| update_time           | integer                                        |    NO    |    NO    |                                              |
+| skipcount             | integer                                        |    NO    |    NO    |                                              |
 | metadata              | object&lt;string, string&gt;                   |    NO    |   YES    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
@@ -828,32 +849,40 @@ Returns a list of `album_disk`.
 
 Each `album_disk` entry ([AlbumDiskObject](#album_disk)):
 
-| Field         | Type                                           | Nullable | Optional | Notes                                        |
-|---------------|------------------------------------------------|:--------:|:--------:|----------------------------------------------|
-| id            | string                                         |    NO    |    NO    |                                              |
-| name          | string                                         |    NO    |    NO    |                                              |
-| prefix        | string                                         |   YES    |    NO    |                                              |
-| basename      | string                                         |   YES    |    NO    |                                              |
-| album         | object                                         |    NO    |    NO    | `{id, name, prefix, basename}`               |
-| artist        | object                                         |    NO    |   YES    | `{id, name, prefix, basename}`               |
-| artists       | array&lt;object&gt;                            |    NO    |   YES    | `{id, name, prefix, basename}`               |
-| songartists   | array&lt;object&gt;                            |    NO    |   YES    | `{id, name, prefix, basename}`               |
-| disk          | integer                                        |    NO    |    NO    |                                              |
-| disksubtitle  | string                                         |   YES    |    NO    |                                              |
-| time          | integer                                        |    NO    |    NO    |                                              |
-| year          | integer                                        |    NO    |    NO    |                                              |
-| tracks        | array&lt;[SongObject](#url_to_song)&gt;        |    NO    |    NO    | see [SongObject](#url_to_song) fields        |
-| songcount     | integer                                        |    NO    |    NO    |                                              |
-| type          | string                                         |   YES    |    NO    |                                              |
-| genre         | array&lt;[GenreReference](#genrereference)&gt; |    NO    |    NO    | see [GenreReference](#genrereference) fields |
-| art           | string                                         |   YES    |    NO    |                                              |
-| has_art       | boolean                                        |    NO    |    NO    |                                              |
-| flag          | boolean                                        |    NO    |    NO    |                                              |
-| rating        | integer                                        |   YES    |    NO    |                                              |
-| averagerating | number                                         |   YES    |    NO    |                                              |
-| mbid          | string                                         |   YES    |    NO    |                                              |
-| mbid_group    | string                                         |   YES    |    NO    |                                              |
-| catalog       | string                                         |    NO    |    NO    |                                              |
+| Field          | Type                                           | Nullable | Optional | Notes                                        |
+|----------------|------------------------------------------------|:--------:|:--------:|----------------------------------------------|
+| id             | string                                         |    NO    |    NO    |                                              |
+| name           | string                                         |    NO    |    NO    |                                              |
+| prefix         | string                                         |   YES    |    NO    |                                              |
+| basename       | string                                         |   YES    |    NO    |                                              |
+| album          | object                                         |    NO    |    NO    | `{id, name, prefix, basename}`               |
+| artist         | object                                         |    NO    |   YES    | `{id, name, prefix, basename}`               |
+| artists        | array&lt;object&gt;                            |    NO    |   YES    | `{id, name, prefix, basename}`               |
+| songartists    | array&lt;object&gt;                            |    NO    |   YES    | `{id, name, prefix, basename}`               |
+| disk           | integer                                        |    NO    |    NO    |                                              |
+| disksubtitle   | string                                         |   YES    |    NO    |                                              |
+| time           | integer                                        |    NO    |    NO    |                                              |
+| year           | integer                                        |    NO    |    NO    |                                              |
+| tracks         | array&lt;[SongObject](#url_to_song)&gt;        |    NO    |    NO    | see [SongObject](#url_to_song) fields        |
+| songcount      | integer                                        |    NO    |    NO    |                                              |
+| type           | string                                         |   YES    |    NO    |                                              |
+| genre          | array&lt;[GenreReference](#genrereference)&gt; |    NO    |    NO    | see [GenreReference](#genrereference) fields |
+| art            | string                                         |   YES    |    NO    |                                              |
+| has_art        | boolean                                        |    NO    |    NO    |                                              |
+| flag           | boolean                                        |    NO    |    NO    |                                              |
+| rating         | integer                                        |   YES    |    NO    |                                              |
+| averagerating  | number                                         |   YES    |    NO    |                                              |
+| mbid           | string                                         |   YES    |    NO    |                                              |
+| mbid_group     | string                                         |   YES    |    NO    |                                              |
+| catalog        | string                                         |    NO    |    NO    |                                              |
+| addition_time  | integer                                        |    NO    |    NO    |                                              |
+| playcount      | integer                                        |    NO    |    NO    |                                              |
+| skipcount      | integer                                        |    NO    |    NO    |                                              |
+| original_year  | integer                                        |    NO    |    NO    |                                              |
+| release_status | string                                         |   YES    |    NO    |                                              |
+| barcode        | string                                         |   YES    |    NO    |                                              |
+| catalog_number | string                                         |   YES    |    NO    |                                              |
+| version        | string                                         |   YES    |    NO    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws object
@@ -882,32 +911,40 @@ This returns a single album disk based on the UID provided
 
 Returns a single object.
 
-| Field         | Type                                           | Nullable | Optional | Notes                                        |
-|---------------|------------------------------------------------|:--------:|:--------:|----------------------------------------------|
-| id            | string                                         |    NO    |    NO    |                                              |
-| name          | string                                         |    NO    |    NO    |                                              |
-| prefix        | string                                         |   YES    |    NO    |                                              |
-| basename      | string                                         |   YES    |    NO    |                                              |
-| album         | object                                         |    NO    |    NO    | `{id, name, prefix, basename}`               |
-| artist        | object                                         |    NO    |   YES    | `{id, name, prefix, basename}`               |
-| artists       | array&lt;object&gt;                            |    NO    |   YES    | `{id, name, prefix, basename}`               |
-| songartists   | array&lt;object&gt;                            |    NO    |   YES    | `{id, name, prefix, basename}`               |
-| disk          | integer                                        |    NO    |    NO    |                                              |
-| disksubtitle  | string                                         |   YES    |    NO    |                                              |
-| time          | integer                                        |    NO    |    NO    |                                              |
-| year          | integer                                        |    NO    |    NO    |                                              |
-| tracks        | array&lt;[SongObject](#url_to_song)&gt;        |    NO    |    NO    | see [SongObject](#url_to_song) fields        |
-| songcount     | integer                                        |    NO    |    NO    |                                              |
-| type          | string                                         |   YES    |    NO    |                                              |
-| genre         | array&lt;[GenreReference](#genrereference)&gt; |    NO    |    NO    | see [GenreReference](#genrereference) fields |
-| art           | string                                         |   YES    |    NO    |                                              |
-| has_art       | boolean                                        |    NO    |    NO    |                                              |
-| flag          | boolean                                        |    NO    |    NO    |                                              |
-| rating        | integer                                        |   YES    |    NO    |                                              |
-| averagerating | number                                         |   YES    |    NO    |                                              |
-| mbid          | string                                         |   YES    |    NO    |                                              |
-| mbid_group    | string                                         |   YES    |    NO    |                                              |
-| catalog       | string                                         |    NO    |    NO    |                                              |
+| Field          | Type                                           | Nullable | Optional | Notes                                        |
+|----------------|------------------------------------------------|:--------:|:--------:|----------------------------------------------|
+| id             | string                                         |    NO    |    NO    |                                              |
+| name           | string                                         |    NO    |    NO    |                                              |
+| prefix         | string                                         |   YES    |    NO    |                                              |
+| basename       | string                                         |   YES    |    NO    |                                              |
+| album          | object                                         |    NO    |    NO    | `{id, name, prefix, basename}`               |
+| artist         | object                                         |    NO    |   YES    | `{id, name, prefix, basename}`               |
+| artists        | array&lt;object&gt;                            |    NO    |   YES    | `{id, name, prefix, basename}`               |
+| songartists    | array&lt;object&gt;                            |    NO    |   YES    | `{id, name, prefix, basename}`               |
+| disk           | integer                                        |    NO    |    NO    |                                              |
+| disksubtitle   | string                                         |   YES    |    NO    |                                              |
+| time           | integer                                        |    NO    |    NO    |                                              |
+| year           | integer                                        |    NO    |    NO    |                                              |
+| tracks         | array&lt;[SongObject](#url_to_song)&gt;        |    NO    |    NO    | see [SongObject](#url_to_song) fields        |
+| songcount      | integer                                        |    NO    |    NO    |                                              |
+| type           | string                                         |   YES    |    NO    |                                              |
+| genre          | array&lt;[GenreReference](#genrereference)&gt; |    NO    |    NO    | see [GenreReference](#genrereference) fields |
+| art            | string                                         |   YES    |    NO    |                                              |
+| has_art        | boolean                                        |    NO    |    NO    |                                              |
+| flag           | boolean                                        |    NO    |    NO    |                                              |
+| rating         | integer                                        |   YES    |    NO    |                                              |
+| averagerating  | number                                         |   YES    |    NO    |                                              |
+| mbid           | string                                         |   YES    |    NO    |                                              |
+| mbid_group     | string                                         |   YES    |    NO    |                                              |
+| catalog        | string                                         |    NO    |    NO    |                                              |
+| addition_time  | integer                                        |    NO    |    NO    |                                              |
+| playcount      | integer                                        |    NO    |    NO    |                                              |
+| skipcount      | integer                                        |    NO    |    NO    |                                              |
+| original_year  | integer                                        |    NO    |    NO    |                                              |
+| release_status | string                                         |   YES    |    NO    |                                              |
+| barcode        | string                                         |   YES    |    NO    |                                              |
+| catalog_number | string                                         |   YES    |    NO    |                                              |
+| version        | string                                         |   YES    |    NO    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws object
@@ -1000,6 +1037,9 @@ Each `song` entry ([SongObject](#url_to_song)):
 | replaygain_track_peak | number                                         |   YES    |    NO    |                                              |
 | r128_album_gain       | number                                         |   YES    |    NO    |                                              |
 | r128_track_gain       | number                                         |   YES    |    NO    |                                              |
+| addition_time         | integer                                        |    NO    |    NO    |                                              |
+| update_time           | integer                                        |    NO    |    NO    |                                              |
+| skipcount             | integer                                        |    NO    |    NO    |                                              |
 | metadata              | object&lt;string, string&gt;                   |    NO    |   YES    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
@@ -1068,6 +1108,10 @@ Each `artist` entry ([ArtistObject](#artist)):
 | time          | integer                                        |    NO    |    NO    |                                              |
 | yearformed    | integer                                        |    NO    |    NO    |                                              |
 | placeformed   | string                                         |   YES    |    NO    |                                              |
+| addition_time | integer                                        |    NO    |    NO    |                                              |
+| last_update   | integer                                        |    NO    |    NO    |                                              |
+| playcount     | integer                                        |    NO    |    NO    |                                              |
+| skipcount     | integer                                        |    NO    |    NO    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -1119,6 +1163,10 @@ Returns a single object.
 | time          | integer                                        |    NO    |    NO    |                                              |
 | yearformed    | integer                                        |    NO    |    NO    |                                              |
 | placeformed   | string                                         |   YES    |    NO    |                                              |
+| addition_time | integer                                        |    NO    |    NO    |                                              |
+| last_update   | integer                                        |    NO    |    NO    |                                              |
+| playcount     | integer                                        |    NO    |    NO    |                                              |
+| skipcount     | integer                                        |    NO    |    NO    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -1163,30 +1211,39 @@ Returns a list of `album`.
 
 Each `album` entry ([AlbumObject](#album)):
 
-| Field         | Type                                           | Nullable | Optional | Notes                                        |
-|---------------|------------------------------------------------|:--------:|:--------:|----------------------------------------------|
-| id            | string                                         |    NO    |    NO    |                                              |
-| name          | string                                         |   YES    |    NO    |                                              |
-| prefix        | string                                         |   YES    |    NO    |                                              |
-| basename      | string                                         |   YES    |    NO    |                                              |
-| artist        | object                                         |   YES    |   YES    | `{id, name, prefix, basename}`               |
-| artists       | array&lt;[NamedReference](#namedreference)&gt; |    NO    |   YES    | see [NamedReference](#namedreference) fields |
-| songartists   | array&lt;[NamedReference](#namedreference)&gt; |    NO    |   YES    | see [NamedReference](#namedreference) fields |
-| time          | integer                                        |    NO    |    NO    |                                              |
-| year          | integer                                        |    NO    |    NO    |                                              |
-| tracks        | array&lt;[SongObject](#url_to_song)&gt;        |    NO    |    NO    | see [SongObject](#url_to_song) fields        |
-| songcount     | integer                                        |    NO    |    NO    |                                              |
-| diskcount     | integer                                        |    NO    |    NO    |                                              |
-| type          | string                                         |   YES    |    NO    |                                              |
-| genre         | array&lt;[GenreReference](#genrereference)&gt; |    NO    |    NO    | see [GenreReference](#genrereference) fields |
-| art           | string                                         |   YES    |    NO    |                                              |
-| has_art       | boolean                                        |    NO    |    NO    |                                              |
-| flag          | boolean                                        |    NO    |    NO    |                                              |
-| rating        | integer                                        |   YES    |    NO    |                                              |
-| averagerating | number                                         |   YES    |    NO    |                                              |
-| mbid          | string                                         |   YES    |    NO    |                                              |
-| mbid_group    | string                                         |   YES    |    NO    |                                              |
-| catalog       | string                                         |    NO    |    NO    |                                              |
+| Field          | Type                                           | Nullable | Optional | Notes                                        |
+|----------------|------------------------------------------------|:--------:|:--------:|----------------------------------------------|
+| id             | string                                         |    NO    |    NO    |                                              |
+| name           | string                                         |   YES    |    NO    |                                              |
+| prefix         | string                                         |   YES    |    NO    |                                              |
+| basename       | string                                         |   YES    |    NO    |                                              |
+| artist         | object                                         |   YES    |   YES    | `{id, name, prefix, basename}`               |
+| artists        | array&lt;[NamedReference](#namedreference)&gt; |    NO    |   YES    | see [NamedReference](#namedreference) fields |
+| songartists    | array&lt;[NamedReference](#namedreference)&gt; |    NO    |   YES    | see [NamedReference](#namedreference) fields |
+| time           | integer                                        |    NO    |    NO    |                                              |
+| year           | integer                                        |    NO    |    NO    |                                              |
+| tracks         | array&lt;[SongObject](#url_to_song)&gt;        |    NO    |    NO    | see [SongObject](#url_to_song) fields        |
+| songcount      | integer                                        |    NO    |    NO    |                                              |
+| diskcount      | integer                                        |    NO    |    NO    |                                              |
+| type           | string                                         |   YES    |    NO    |                                              |
+| genre          | array&lt;[GenreReference](#genrereference)&gt; |    NO    |    NO    | see [GenreReference](#genrereference) fields |
+| art            | string                                         |   YES    |    NO    |                                              |
+| has_art        | boolean                                        |    NO    |    NO    |                                              |
+| flag           | boolean                                        |    NO    |    NO    |                                              |
+| rating         | integer                                        |   YES    |    NO    |                                              |
+| averagerating  | number                                         |   YES    |    NO    |                                              |
+| mbid           | string                                         |   YES    |    NO    |                                              |
+| mbid_group     | string                                         |   YES    |    NO    |                                              |
+| catalog        | string                                         |    NO    |    NO    |                                              |
+| addition_time  | integer                                        |    NO    |    NO    |                                              |
+| last_played    | string                                         |   YES    |    NO    |                                              |
+| playcount      | integer                                        |    NO    |    NO    |                                              |
+| skipcount      | integer                                        |    NO    |    NO    |                                              |
+| original_year  | integer                                        |    NO    |    NO    |                                              |
+| release_status | string                                         |   YES    |    NO    |                                              |
+| barcode        | string                                         |   YES    |    NO    |                                              |
+| catalog_number | string                                         |   YES    |    NO    |                                              |
+| version        | string                                         |   YES    |    NO    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -1282,6 +1339,9 @@ Each `song` entry ([SongObject](#url_to_song)):
 | replaygain_track_peak | number                                         |   YES    |    NO    |                                              |
 | r128_album_gain       | number                                         |   YES    |    NO    |                                              |
 | r128_track_gain       | number                                         |   YES    |    NO    |                                              |
+| addition_time         | integer                                        |    NO    |    NO    |                                              |
+| update_time           | integer                                        |    NO    |    NO    |                                              |
+| skipcount             | integer                                        |    NO    |    NO    |                                              |
 | metadata              | object&lt;string, string&gt;                   |    NO    |   YES    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
@@ -1885,6 +1945,8 @@ Each `collection` entry ([CollectionObject](#collection)):
 | object_type                | string  |   YES    |    NO    |       |
 | items                      | integer |    NO    |    NO    |       |
 | has_art                    | boolean |    NO    |    NO    |       |
+| creation_date              | integer |    NO    |    NO    |       |
+| last_update                | integer |    NO    |    NO    |       |
 | playlist_folder_id         | string  |    NO    |   YES    |       |
 | playlist_folder_sort_order | integer |    NO    |   YES    |       |
 <!-- GENERATED:RESPONSE:END -->
@@ -1923,6 +1985,8 @@ Returns a single object.
 | object_type                | string  |   YES    |    NO    |       |
 | items                      | integer |    NO    |    NO    |       |
 | has_art                    | boolean |    NO    |    NO    |       |
+| creation_date              | integer |    NO    |    NO    |       |
+| last_update                | integer |    NO    |    NO    |       |
 | playlist_folder_id         | string  |    NO    |   YES    |       |
 | playlist_folder_sort_order | integer |    NO    |   YES    |       |
 <!-- GENERATED:RESPONSE:END -->
@@ -1971,9 +2035,9 @@ Positions are dense and 1-based. They are renumbered whenever a member is added,
 
 Returns a single object.
 
-| Field      | Type   | Nullable | Optional | Notes                                                                                                            |
-|------------|--------|:--------:|:--------:|------------------------------------------------------------------------------------------------------------------|
-| collection | object |    NO    |    NO    | `{id, name, owner, type, object_type, items, has_art, playlist_folder_id, playlist_folder_sort_order, contents}` |
+| Field      | Type   | Nullable | Optional | Notes                                                                                                                                        |
+|------------|--------|:--------:|:--------:|----------------------------------------------------------------------------------------------------------------------------------------------|
+| collection | object |    NO    |    NO    | `{id, name, owner, type, object_type, items, has_art, creation_date, last_update, playlist_folder_id, playlist_folder_sort_order, contents}` |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -2014,6 +2078,8 @@ Returns a single object.
 | object_type                | string  |   YES    |    NO    |       |
 | items                      | integer |    NO    |    NO    |       |
 | has_art                    | boolean |    NO    |    NO    |       |
+| creation_date              | integer |    NO    |    NO    |       |
+| last_update                | integer |    NO    |    NO    |       |
 | playlist_folder_id         | string  |    NO    |   YES    |       |
 | playlist_folder_sort_order | integer |    NO    |   YES    |       |
 <!-- GENERATED:RESPONSE:END -->
@@ -2073,6 +2139,8 @@ Returns a single object.
 | object_type                | string  |   YES    |    NO    |       |
 | items                      | integer |    NO    |    NO    |       |
 | has_art                    | boolean |    NO    |    NO    |       |
+| creation_date              | integer |    NO    |    NO    |       |
+| last_update                | integer |    NO    |    NO    |       |
 | playlist_folder_id         | string  |    NO    |   YES    |       |
 | playlist_folder_sort_order | integer |    NO    |   YES    |       |
 <!-- GENERATED:RESPONSE:END -->
@@ -2862,30 +2930,39 @@ Returns a list of `album`.
 
 Each `album` entry ([AlbumObject](#album)):
 
-| Field         | Type                                           | Nullable | Optional | Notes                                        |
-|---------------|------------------------------------------------|:--------:|:--------:|----------------------------------------------|
-| id            | string                                         |    NO    |    NO    |                                              |
-| name          | string                                         |   YES    |    NO    |                                              |
-| prefix        | string                                         |   YES    |    NO    |                                              |
-| basename      | string                                         |   YES    |    NO    |                                              |
-| artist        | object                                         |   YES    |   YES    | `{id, name, prefix, basename}`               |
-| artists       | array&lt;[NamedReference](#namedreference)&gt; |    NO    |   YES    | see [NamedReference](#namedreference) fields |
-| songartists   | array&lt;[NamedReference](#namedreference)&gt; |    NO    |   YES    | see [NamedReference](#namedreference) fields |
-| time          | integer                                        |    NO    |    NO    |                                              |
-| year          | integer                                        |    NO    |    NO    |                                              |
-| tracks        | array&lt;[SongObject](#url_to_song)&gt;        |    NO    |    NO    | see [SongObject](#url_to_song) fields        |
-| songcount     | integer                                        |    NO    |    NO    |                                              |
-| diskcount     | integer                                        |    NO    |    NO    |                                              |
-| type          | string                                         |   YES    |    NO    |                                              |
-| genre         | array&lt;[GenreReference](#genrereference)&gt; |    NO    |    NO    | see [GenreReference](#genrereference) fields |
-| art           | string                                         |   YES    |    NO    |                                              |
-| has_art       | boolean                                        |    NO    |    NO    |                                              |
-| flag          | boolean                                        |    NO    |    NO    |                                              |
-| rating        | integer                                        |   YES    |    NO    |                                              |
-| averagerating | number                                         |   YES    |    NO    |                                              |
-| mbid          | string                                         |   YES    |    NO    |                                              |
-| mbid_group    | string                                         |   YES    |    NO    |                                              |
-| catalog       | string                                         |    NO    |    NO    |                                              |
+| Field          | Type                                           | Nullable | Optional | Notes                                        |
+|----------------|------------------------------------------------|:--------:|:--------:|----------------------------------------------|
+| id             | string                                         |    NO    |    NO    |                                              |
+| name           | string                                         |   YES    |    NO    |                                              |
+| prefix         | string                                         |   YES    |    NO    |                                              |
+| basename       | string                                         |   YES    |    NO    |                                              |
+| artist         | object                                         |   YES    |   YES    | `{id, name, prefix, basename}`               |
+| artists        | array&lt;[NamedReference](#namedreference)&gt; |    NO    |   YES    | see [NamedReference](#namedreference) fields |
+| songartists    | array&lt;[NamedReference](#namedreference)&gt; |    NO    |   YES    | see [NamedReference](#namedreference) fields |
+| time           | integer                                        |    NO    |    NO    |                                              |
+| year           | integer                                        |    NO    |    NO    |                                              |
+| tracks         | array&lt;[SongObject](#url_to_song)&gt;        |    NO    |    NO    | see [SongObject](#url_to_song) fields        |
+| songcount      | integer                                        |    NO    |    NO    |                                              |
+| diskcount      | integer                                        |    NO    |    NO    |                                              |
+| type           | string                                         |   YES    |    NO    |                                              |
+| genre          | array&lt;[GenreReference](#genrereference)&gt; |    NO    |    NO    | see [GenreReference](#genrereference) fields |
+| art            | string                                         |   YES    |    NO    |                                              |
+| has_art        | boolean                                        |    NO    |    NO    |                                              |
+| flag           | boolean                                        |    NO    |    NO    |                                              |
+| rating         | integer                                        |   YES    |    NO    |                                              |
+| averagerating  | number                                         |   YES    |    NO    |                                              |
+| mbid           | string                                         |   YES    |    NO    |                                              |
+| mbid_group     | string                                         |   YES    |    NO    |                                              |
+| catalog        | string                                         |    NO    |    NO    |                                              |
+| addition_time  | integer                                        |    NO    |    NO    |                                              |
+| last_played    | string                                         |   YES    |    NO    |                                              |
+| playcount      | integer                                        |    NO    |    NO    |                                              |
+| skipcount      | integer                                        |    NO    |    NO    |                                              |
+| original_year  | integer                                        |    NO    |    NO    |                                              |
+| release_status | string                                         |   YES    |    NO    |                                              |
+| barcode        | string                                         |   YES    |    NO    |                                              |
+| catalog_number | string                                         |   YES    |    NO    |                                              |
+| version        | string                                         |   YES    |    NO    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -2950,6 +3027,10 @@ Each `artist` entry ([ArtistObject](#artist)):
 | time          | integer                                        |    NO    |    NO    |                                              |
 | yearformed    | integer                                        |    NO    |    NO    |                                              |
 | placeformed   | string                                         |   YES    |    NO    |                                              |
+| addition_time | integer                                        |    NO    |    NO    |                                              |
+| last_update   | integer                                        |    NO    |    NO    |                                              |
+| playcount     | integer                                        |    NO    |    NO    |                                              |
+| skipcount     | integer                                        |    NO    |    NO    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -3044,6 +3125,9 @@ Each `song` entry ([SongObject](#url_to_song)):
 | replaygain_track_peak | number                                         |   YES    |    NO    |                                              |
 | r128_album_gain       | number                                         |   YES    |    NO    |                                              |
 | r128_track_gain       | number                                         |   YES    |    NO    |                                              |
+| addition_time         | integer                                        |    NO    |    NO    |                                              |
+| update_time           | integer                                        |    NO    |    NO    |                                              |
+| skipcount             | integer                                        |    NO    |    NO    |                                              |
 | metadata              | object&lt;string, string&gt;                   |    NO    |   YES    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
@@ -3285,6 +3369,9 @@ Each `song` entry ([SongObject](#url_to_song)):
 | replaygain_track_peak | number                                         |   YES    |    NO    |                                              |
 | r128_album_gain       | number                                         |   YES    |    NO    |                                              |
 | r128_track_gain       | number                                         |   YES    |    NO    |                                              |
+| addition_time         | integer                                        |    NO    |    NO    |                                              |
+| update_time           | integer                                        |    NO    |    NO    |                                              |
+| skipcount             | integer                                        |    NO    |    NO    |                                              |
 | metadata              | object&lt;string, string&gt;                   |    NO    |   YES    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
@@ -3401,6 +3488,10 @@ Each `label` entry ([LabelObject](#label)):
 | email         | string  |   YES    |    NO    |       |
 | website       | string  |   YES    |    NO    |       |
 | user          | string  |    NO    |    NO    |       |
+| creation_date | integer |    NO    |    NO    |       |
+| mbid          | string  |   YES    |    NO    |       |
+| country       | string  |   YES    |    NO    |       |
+| active        | boolean |    NO    |    NO    |       |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -3442,6 +3533,10 @@ Returns a single object.
 | email         | string  |   YES    |    NO    |       |
 | website       | string  |   YES    |    NO    |       |
 | user          | string  |    NO    |    NO    |       |
+| creation_date | integer |    NO    |    NO    |       |
+| mbid          | string  |   YES    |    NO    |       |
+| country       | string  |   YES    |    NO    |       |
+| active        | boolean |    NO    |    NO    |       |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -3507,6 +3602,10 @@ Each `artist` entry ([ArtistObject](#artist)):
 | time          | integer                                        |    NO    |    NO    |                                              |
 | yearformed    | integer                                        |    NO    |    NO    |                                              |
 | placeformed   | string                                         |   YES    |    NO    |                                              |
+| addition_time | integer                                        |    NO    |    NO    |                                              |
+| last_update   | integer                                        |    NO    |    NO    |                                              |
+| playcount     | integer                                        |    NO    |    NO    |                                              |
+| skipcount     | integer                                        |    NO    |    NO    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -3682,6 +3781,9 @@ Each `song` entry ([SongObject](#url_to_song)):
 | replaygain_track_peak | number                                         |   YES    |    NO    |                                              |
 | r128_album_gain       | number                                         |   YES    |    NO    |                                              |
 | r128_track_gain       | number                                         |   YES    |    NO    |                                              |
+| addition_time         | integer                                        |    NO    |    NO    |                                              |
+| update_time           | integer                                        |    NO    |    NO    |                                              |
+| skipcount             | integer                                        |    NO    |    NO    |                                              |
 | metadata              | object&lt;string, string&gt;                   |    NO    |   YES    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
@@ -4145,6 +4247,7 @@ Each `playlist` entry ([PlaylistObject](#playlist)):
 | rating                     | integer                        |   YES    |    NO    |                                        |
 | averagerating              | number                         |   YES    |    NO    |                                        |
 | md5                        | string                         |   YES    |    NO    |                                        |
+| creation_date              | integer                        |    NO    |    NO    |                                        |
 | last_update                | integer                        |   YES    |    NO    |                                        |
 | time                       | integer                        |    NO    |    NO    |                                        |
 | playlist_folder_id         | string                         |    NO    |   YES    |                                        |
@@ -4194,6 +4297,7 @@ Returns a single object.
 | rating                     | integer                        |   YES    |    NO    |                                        |
 | averagerating              | number                         |   YES    |    NO    |                                        |
 | md5                        | string                         |   YES    |    NO    |                                        |
+| creation_date              | integer                        |    NO    |    NO    |                                        |
 | last_update                | integer                        |   YES    |    NO    |                                        |
 | time                       | integer                        |    NO    |    NO    |                                        |
 | playlist_folder_id         | string                         |    NO    |   YES    |                                        |
@@ -4306,6 +4410,7 @@ Returns a single object.
 | rating                     | integer                        |   YES    |    NO    |                                        |
 | averagerating              | number                         |   YES    |    NO    |                                        |
 | md5                        | string                         |   YES    |    NO    |                                        |
+| creation_date              | integer                        |    NO    |    NO    |                                        |
 | last_update                | integer                        |   YES    |    NO    |                                        |
 | time                       | integer                        |    NO    |    NO    |                                        |
 | playlist_folder_id         | string                         |    NO    |   YES    |                                        |
@@ -4471,6 +4576,9 @@ Each `song` entry ([SongObject](#url_to_song)):
 | replaygain_track_peak | number                                         |   YES    |    NO    |                                              |
 | r128_album_gain       | number                                         |   YES    |    NO    |                                              |
 | r128_track_gain       | number                                         |   YES    |    NO    |                                              |
+| addition_time         | integer                                        |    NO    |    NO    |                                              |
+| update_time           | integer                                        |    NO    |    NO    |                                              |
+| skipcount             | integer                                        |    NO    |    NO    |                                              |
 | metadata              | object&lt;string, string&gt;                   |    NO    |   YES    |                                              |
 
 **array&lt;string&gt;**
@@ -4640,6 +4748,9 @@ Each `song` entry ([SongObject](#url_to_song)):
 | replaygain_track_peak | number                                         |   YES    |    NO    |                                              |
 | r128_album_gain       | number                                         |   YES    |    NO    |                                              |
 | r128_track_gain       | number                                         |   YES    |    NO    |                                              |
+| addition_time         | integer                                        |    NO    |    NO    |                                              |
+| update_time           | integer                                        |    NO    |    NO    |                                              |
+| skipcount             | integer                                        |    NO    |    NO    |                                              |
 | metadata              | object&lt;string, string&gt;                   |    NO    |   YES    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
@@ -4681,15 +4792,17 @@ Returns a list of `playlist_folder`.
 
 Each `playlist_folder` entry ([PlaylistFolderObject](#playlist_folder)):
 
-| Field      | Type    | Nullable | Optional | Notes |
-|------------|---------|:--------:|:--------:|-------|
-| id         | string  |    NO    |    NO    |       |
-| name       | string  |    NO    |    NO    |       |
-| parent     | string  |    NO    |    NO    |       |
-| sort_order | integer |    NO    |    NO    |       |
-| type       | string  |    NO    |    NO    |       |
-| hidden     | boolean |    NO    |    NO    |       |
-| items      | integer |    NO    |    NO    |       |
+| Field         | Type    | Nullable | Optional | Notes |
+|---------------|---------|:--------:|:--------:|-------|
+| id            | string  |    NO    |    NO    |       |
+| name          | string  |    NO    |    NO    |       |
+| parent        | string  |    NO    |    NO    |       |
+| sort_order    | integer |    NO    |    NO    |       |
+| type          | string  |    NO    |    NO    |       |
+| hidden        | boolean |    NO    |    NO    |       |
+| items         | integer |    NO    |    NO    |       |
+| creation_date | integer |    NO    |    NO    |       |
+| last_update   | integer |    NO    |    NO    |       |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -4717,15 +4830,17 @@ One folder's own details, without its contents. A folder belonging to another us
 
 Returns a single object.
 
-| Field      | Type    | Nullable | Optional | Notes |
-|------------|---------|:--------:|:--------:|-------|
-| id         | string  |    NO    |    NO    |       |
-| name       | string  |    NO    |    NO    |       |
-| parent     | string  |    NO    |    NO    |       |
-| sort_order | integer |    NO    |    NO    |       |
-| type       | string  |    NO    |    NO    |       |
-| hidden     | boolean |    NO    |    NO    |       |
-| items      | integer |    NO    |    NO    |       |
+| Field         | Type    | Nullable | Optional | Notes |
+|---------------|---------|:--------:|:--------:|-------|
+| id            | string  |    NO    |    NO    |       |
+| name          | string  |    NO    |    NO    |       |
+| parent        | string  |    NO    |    NO    |       |
+| sort_order    | integer |    NO    |    NO    |       |
+| type          | string  |    NO    |    NO    |       |
+| hidden        | boolean |    NO    |    NO    |       |
+| items         | integer |    NO    |    NO    |       |
+| creation_date | integer |    NO    |    NO    |       |
+| last_update   | integer |    NO    |    NO    |       |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -4758,15 +4873,17 @@ Create a folder in the calling user's tree. The name may not contain a `/`, beca
 
 Returns a single object.
 
-| Field      | Type    | Nullable | Optional | Notes |
-|------------|---------|:--------:|:--------:|-------|
-| id         | string  |    NO    |    NO    |       |
-| name       | string  |    NO    |    NO    |       |
-| parent     | string  |    NO    |    NO    |       |
-| sort_order | integer |    NO    |    NO    |       |
-| type       | string  |    NO    |    NO    |       |
-| hidden     | boolean |    NO    |    NO    |       |
-| items      | integer |    NO    |    NO    |       |
+| Field         | Type    | Nullable | Optional | Notes |
+|---------------|---------|:--------:|:--------:|-------|
+| id            | string  |    NO    |    NO    |       |
+| name          | string  |    NO    |    NO    |       |
+| parent        | string  |    NO    |    NO    |       |
+| sort_order    | integer |    NO    |    NO    |       |
+| type          | string  |    NO    |    NO    |       |
+| hidden        | boolean |    NO    |    NO    |       |
+| items         | integer |    NO    |    NO    |       |
+| creation_date | integer |    NO    |    NO    |       |
+| last_update   | integer |    NO    |    NO    |       |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -4798,15 +4915,17 @@ Change a folder's name, parent, position or visibility. Anything not sent is lef
 
 Returns a single object.
 
-| Field      | Type    | Nullable | Optional | Notes |
-|------------|---------|:--------:|:--------:|-------|
-| id         | string  |    NO    |    NO    |       |
-| name       | string  |    NO    |    NO    |       |
-| parent     | string  |    NO    |    NO    |       |
-| sort_order | integer |    NO    |    NO    |       |
-| type       | string  |    NO    |    NO    |       |
-| hidden     | boolean |    NO    |    NO    |       |
-| items      | integer |    NO    |    NO    |       |
+| Field         | Type    | Nullable | Optional | Notes |
+|---------------|---------|:--------:|:--------:|-------|
+| id            | string  |    NO    |    NO    |       |
+| name          | string  |    NO    |    NO    |       |
+| parent        | string  |    NO    |    NO    |       |
+| sort_order    | integer |    NO    |    NO    |       |
+| type          | string  |    NO    |    NO    |       |
+| hidden        | boolean |    NO    |    NO    |       |
+| items         | integer |    NO    |    NO    |       |
+| creation_date | integer |    NO    |    NO    |       |
+| last_update   | integer |    NO    |    NO    |       |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -4856,11 +4975,11 @@ The playlists, smartlists and collections filed in one folder. The root is not a
 
 Returns a single object.
 
-| Field           | Type    | Nullable | Optional | Notes                                                           |
-|-----------------|---------|:--------:|:--------:|-----------------------------------------------------------------|
-| total_count     | integer |    NO    |    NO    |                                                                 |
-| md5             | string  |    NO    |    NO    |                                                                 |
-| playlist_folder | object  |    NO    |    NO    | `{id, name, parent, sort_order, type, hidden, items, contents}` |
+| Field           | Type    | Nullable | Optional | Notes                                                                                       |
+|-----------------|---------|:--------:|:--------:|---------------------------------------------------------------------------------------------|
+| total_count     | integer |    NO    |    NO    |                                                                                             |
+| md5             | string  |    NO    |    NO    |                                                                                             |
+| playlist_folder | object  |    NO    |    NO    | `{id, name, parent, sort_order, type, hidden, items, creation_date, last_update, contents}` |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -4954,6 +5073,9 @@ Returns a single object.
 | rating          | integer                                               |   YES    |    NO    |                                                     |
 | averagerating   | number                                                |   YES    |    NO    |                                                     |
 | catalog         | string                                                |    NO    |    NO    |                                                     |
+| episodecount    | integer                                               |    NO    |    NO    |                                                     |
+| playcount       | integer                                               |    NO    |    NO    |                                                     |
+| skipcount       | integer                                               |    NO    |    NO    |                                                     |
 | podcast_episode | array&lt;[PodcastEpisodeObject](#podcast_episode)&gt; |    NO    |    NO    | see [PodcastEpisodeObject](#podcast_episode) fields |
 <!-- GENERATED:RESPONSE:END -->
 
@@ -5019,6 +5141,9 @@ Each `podcast` entry ([PodcastObject](#podcast)):
 | rating          | integer                                               |   YES    |    NO    |                                                     |
 | averagerating   | number                                                |   YES    |    NO    |                                                     |
 | catalog         | string                                                |    NO    |    NO    |                                                     |
+| episodecount    | integer                                               |    NO    |    NO    |                                                     |
+| playcount       | integer                                               |    NO    |    NO    |                                                     |
+| skipcount       | integer                                               |    NO    |    NO    |                                                     |
 | podcast_episode | array&lt;[PodcastEpisodeObject](#podcast_episode)&gt; |    NO    |    NO    | see [PodcastEpisodeObject](#podcast_episode) fields |
 <!-- GENERATED:RESPONSE:END -->
 
@@ -5072,6 +5197,9 @@ Returns a single object.
 | rating          | integer                                               |   YES    |    NO    |                                                     |
 | averagerating   | number                                                |   YES    |    NO    |                                                     |
 | catalog         | string                                                |    NO    |    NO    |                                                     |
+| episodecount    | integer                                               |    NO    |    NO    |                                                     |
+| playcount       | integer                                               |    NO    |    NO    |                                                     |
+| skipcount       | integer                                               |    NO    |    NO    |                                                     |
 | podcast_episode | array&lt;[PodcastEpisodeObject](#podcast_episode)&gt; |    NO    |    NO    | see [PodcastEpisodeObject](#podcast_episode) fields |
 <!-- GENERATED:RESPONSE:END -->
 
@@ -5210,6 +5338,10 @@ Each `podcast_episode` entry ([PodcastEpisodeObject](#podcast_episode)):
 | playcount      | integer |    NO    |    NO    |              |
 | last_played    | string  |   YES    |    NO    |              |
 | played         | string  |    NO    |    NO    |              |
+| addition_time  | integer |    NO    |    NO    |              |
+| update_time    | integer |    NO    |    NO    |              |
+| guid           | string  |   YES    |    NO    |              |
+| skipcount      | integer |    NO    |    NO    |              |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -5274,6 +5406,10 @@ Returns a single object.
 | playcount      | integer |    NO    |    NO    |              |
 | last_played    | string  |   YES    |    NO    |              |
 | played         | string  |    NO    |    NO    |              |
+| addition_time  | integer |    NO    |    NO    |              |
+| update_time    | integer |    NO    |    NO    |              |
+| guid           | string  |   YES    |    NO    |              |
+| skipcount      | integer |    NO    |    NO    |              |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -5364,6 +5500,10 @@ Returns a single object.
 | playcount      | integer |    NO    |    NO    |              |
 | last_played    | string  |   YES    |    NO    |              |
 | played         | string  |    NO    |    NO    |              |
+| addition_time  | integer |    NO    |    NO    |              |
+| update_time    | integer |    NO    |    NO    |              |
+| guid           | string  |   YES    |    NO    |              |
+| skipcount      | integer |    NO    |    NO    |              |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -5642,6 +5782,10 @@ Each `video` entry ([VideoObject](#video)):
 | rating        | integer                                        |   YES    |    NO    |                                              |
 | averagerating | number                                         |   YES    |    NO    |                                              |
 | playcount     | integer                                        |    NO    |    NO    |                                              |
+| addition_time | integer                                        |    NO    |    NO    |                                              |
+| update_time   | integer                                        |    NO    |    NO    |                                              |
+| release_date  | integer                                        |    NO    |    NO    |                                              |
+| skipcount     | integer                                        |    NO    |    NO    |                                              |
 | last_played   | string                                         |   YES    |    NO    |                                              |
 | catalog       | string                                         |    NO    |    NO    |                                              |
 <!-- GENERATED:RESPONSE:END -->
@@ -6094,6 +6238,7 @@ Each `playlist` entry ([PlaylistObject](#playlist)):
 | rating                     | integer                        |   YES    |    NO    |                                        |
 | averagerating              | number                         |   YES    |    NO    |                                        |
 | md5                        | string                         |   YES    |    NO    |                                        |
+| creation_date              | integer                        |    NO    |    NO    |                                        |
 | last_update                | integer                        |   YES    |    NO    |                                        |
 | time                       | integer                        |    NO    |    NO    |                                        |
 | playlist_folder_id         | string                         |    NO    |   YES    |                                        |
@@ -6143,6 +6288,7 @@ Returns a single object.
 | rating                     | integer                        |   YES    |    NO    |                                        |
 | averagerating              | number                         |   YES    |    NO    |                                        |
 | md5                        | string                         |   YES    |    NO    |                                        |
+| creation_date              | integer                        |    NO    |    NO    |                                        |
 | last_update                | integer                        |   YES    |    NO    |                                        |
 | time                       | integer                        |    NO    |    NO    |                                        |
 | playlist_folder_id         | string                         |    NO    |   YES    |                                        |
@@ -6238,6 +6384,9 @@ Each `song` entry ([SongObject](#url_to_song)):
 | replaygain_track_peak | number                                         |   YES    |    NO    |                                              |
 | r128_album_gain       | number                                         |   YES    |    NO    |                                              |
 | r128_track_gain       | number                                         |   YES    |    NO    |                                              |
+| addition_time         | integer                                        |    NO    |    NO    |                                              |
+| update_time           | integer                                        |    NO    |    NO    |                                              |
+| skipcount             | integer                                        |    NO    |    NO    |                                              |
 | metadata              | object&lt;string, string&gt;                   |    NO    |   YES    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
@@ -6321,6 +6470,7 @@ Returns a single object.
 | rating                     | integer                        |   YES    |    NO    |                                        |
 | averagerating              | number                         |   YES    |    NO    |                                        |
 | md5                        | string                         |   YES    |    NO    |                                        |
+| creation_date              | integer                        |    NO    |    NO    |                                        |
 | last_update                | integer                        |   YES    |    NO    |                                        |
 | time                       | integer                        |    NO    |    NO    |                                        |
 | playlist_folder_id         | string                         |    NO    |   YES    |                                        |
@@ -6380,6 +6530,7 @@ Returns a single object.
 | rating                     | integer                        |   YES    |    NO    |                                        |
 | averagerating              | number                         |   YES    |    NO    |                                        |
 | md5                        | string                         |   YES    |    NO    |                                        |
+| creation_date              | integer                        |    NO    |    NO    |                                        |
 | last_update                | integer                        |   YES    |    NO    |                                        |
 | time                       | integer                        |    NO    |    NO    |                                        |
 | playlist_folder_id         | string                         |    NO    |   YES    |                                        |
@@ -6483,6 +6634,9 @@ Each `song` entry ([SongObject](#url_to_song)):
 | replaygain_track_peak | number                                         |   YES    |    NO    |                                              |
 | r128_album_gain       | number                                         |   YES    |    NO    |                                              |
 | r128_track_gain       | number                                         |   YES    |    NO    |                                              |
+| addition_time         | integer                                        |    NO    |    NO    |                                              |
+| update_time           | integer                                        |    NO    |    NO    |                                              |
+| skipcount             | integer                                        |    NO    |    NO    |                                              |
 | metadata              | object&lt;string, string&gt;                   |    NO    |   YES    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
@@ -6564,6 +6718,9 @@ Returns a single object.
 | replaygain_track_peak | number                                         |   YES    |    NO    |                                              |
 | r128_album_gain       | number                                         |   YES    |    NO    |                                              |
 | r128_track_gain       | number                                         |   YES    |    NO    |                                              |
+| addition_time         | integer                                        |    NO    |    NO    |                                              |
+| update_time           | integer                                        |    NO    |    NO    |                                              |
+| skipcount             | integer                                        |    NO    |    NO    |                                              |
 | metadata              | object&lt;string, string&gt;                   |    NO    |   YES    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
@@ -6782,6 +6939,10 @@ Each `video` entry ([VideoObject](#video)):
 | rating        | integer                                        |   YES    |    NO    |                                              |
 | averagerating | number                                         |   YES    |    NO    |                                              |
 | playcount     | integer                                        |    NO    |    NO    |                                              |
+| addition_time | integer                                        |    NO    |    NO    |                                              |
+| update_time   | integer                                        |    NO    |    NO    |                                              |
+| release_date  | integer                                        |    NO    |    NO    |                                              |
+| skipcount     | integer                                        |    NO    |    NO    |                                              |
 | last_played   | string                                         |   YES    |    NO    |                                              |
 | catalog       | string                                         |    NO    |    NO    |                                              |
 <!-- GENERATED:RESPONSE:END -->
@@ -7147,6 +7308,9 @@ Returns a single object.
 | replaygain_track_peak | number                                         |   YES    |    NO    |                                              |
 | r128_album_gain       | number                                         |   YES    |    NO    |                                              |
 | r128_track_gain       | number                                         |   YES    |    NO    |                                              |
+| addition_time         | integer                                        |    NO    |    NO    |                                              |
+| update_time           | integer                                        |    NO    |    NO    |                                              |
+| skipcount             | integer                                        |    NO    |    NO    |                                              |
 | metadata              | object&lt;string, string&gt;                   |    NO    |   YES    |                                              |
 <!-- GENERATED:RESPONSE:END -->
 
@@ -7368,6 +7532,7 @@ Each `playlist` entry ([PlaylistObject](#playlist)):
 | rating                     | integer                        |   YES    |    NO    |                                        |
 | averagerating              | number                         |   YES    |    NO    |                                        |
 | md5                        | string                         |   YES    |    NO    |                                        |
+| creation_date              | integer                        |    NO    |    NO    |                                        |
 | last_update                | integer                        |   YES    |    NO    |                                        |
 | time                       | integer                        |    NO    |    NO    |                                        |
 | playlist_folder_id         | string                         |    NO    |   YES    |                                        |
@@ -7476,6 +7641,7 @@ Each `playlist` entry ([PlaylistObject](#playlist)):
 | rating                     | integer                        |   YES    |    NO    |                                        |
 | averagerating              | number                         |   YES    |    NO    |                                        |
 | md5                        | string                         |   YES    |    NO    |                                        |
+| creation_date              | integer                        |    NO    |    NO    |                                        |
 | last_update                | integer                        |   YES    |    NO    |                                        |
 | time                       | integer                        |    NO    |    NO    |                                        |
 | playlist_folder_id         | string                         |    NO    |   YES    |                                        |
@@ -7536,6 +7702,10 @@ Each `video` entry ([VideoObject](#video)):
 | rating        | integer                                        |   YES    |    NO    |                                              |
 | averagerating | number                                         |   YES    |    NO    |                                              |
 | playcount     | integer                                        |    NO    |    NO    |                                              |
+| addition_time | integer                                        |    NO    |    NO    |                                              |
+| update_time   | integer                                        |    NO    |    NO    |                                              |
+| release_date  | integer                                        |    NO    |    NO    |                                              |
+| skipcount     | integer                                        |    NO    |    NO    |                                              |
 | last_played   | string                                         |   YES    |    NO    |                                              |
 | catalog       | string                                         |    NO    |    NO    |                                              |
 <!-- GENERATED:RESPONSE:END -->
@@ -7583,6 +7753,10 @@ Returns a single object.
 | rating        | integer                                        |   YES    |    NO    |                                              |
 | averagerating | number                                         |   YES    |    NO    |                                              |
 | playcount     | integer                                        |    NO    |    NO    |                                              |
+| addition_time | integer                                        |    NO    |    NO    |                                              |
+| update_time   | integer                                        |    NO    |    NO    |                                              |
+| release_date  | integer                                        |    NO    |    NO    |                                              |
+| skipcount     | integer                                        |    NO    |    NO    |                                              |
 | last_played   | string                                         |   YES    |    NO    |                                              |
 | catalog       | string                                         |    NO    |    NO    |                                              |
 <!-- GENERATED:RESPONSE:END -->
