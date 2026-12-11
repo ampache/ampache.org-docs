@@ -260,6 +260,8 @@ const sidebars = {
             'api/advanced-search/song-advanced-search',
             'api/advanced-search/album-advanced-search',
             'api/advanced-search/artist-advanced-search',
+            'api/advanced-search/folder-advanced-search',
+            'api/advanced-search/genre-advanced-search',
             'api/advanced-search/label-advanced-search',
             'api/advanced-search/playlist-advanced-search',
             'api/advanced-search/podcast-advanced-search',
