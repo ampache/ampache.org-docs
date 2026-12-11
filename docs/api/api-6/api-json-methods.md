@@ -393,7 +393,15 @@ This returns a single album based on the UID provided
 "preciserating": 0.0,
 "rating": 0.0,
 "averagerating": 0.0,
-"mbid": ""
+"mbid": "",
+"addition_time": 0,
+"playcount": 0,
+"skipcount": 0,
+"original_year": 0,
+"release_status": "",
+"barcode": "",
+"catalog_number": "",
+"version": ""
 ```
 
 * throws object
@@ -493,7 +501,11 @@ This returns a single artist based on the UID of said artist
 "summary": "",
 "time": 0,
 "yearformed": 0,
-"placeformed": ""
+"placeformed": "",
+"addition_time": 0,
+"last_update": 0,
+"playcount": 0,
+"skipcount": 0
 ```
 
 * throws object
@@ -1542,7 +1554,11 @@ This returns a single label
 "category": "",
 "email": "",
 "website": "",
-"user": 0
+"user": 0,
+"creation_date": 0,
+"mbid": "",
+"country": "",
+"active": false
 ```
 
 * throws object
@@ -3073,7 +3089,10 @@ returns a single song
 "replaygain_album_gain": 0.000000,
 "replaygain_album_peak": 0.000000,
 "replaygain_track_gain": 0.000000,
-"replaygain_track_peak": 0.000000
+"replaygain_track_peak": 0.000000,
+"addition_time": 0,
+"update_time": 0,
+"skipcount": 0
 ```
 
 * throws object
@@ -3395,7 +3414,10 @@ This takes a url and returns the song object in question
 "replaygain_album_gain": 0.000000,
 "replaygain_album_peak": 0.000000,
 "replaygain_track_gain": 0.000000,
-"replaygain_track_peak": 0.000000
+"replaygain_track_peak": 0.000000,
+"addition_time": 0,
+"update_time": 0,
+"skipcount": 0
 ```
 
 * throws object
@@ -3650,7 +3672,11 @@ This returns a single video
 "resolution": "",
 "size": 0,
 "genre": [],
-"url": ""
+"url": "",
+"addition_time": 0,
+"update_time": 0,
+"release_date": 0,
+"skipcount": 0
 ```
 
 * throws object
