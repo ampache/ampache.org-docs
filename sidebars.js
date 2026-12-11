@@ -177,6 +177,7 @@ const sidebars = {
         'docs/development/branch-layout',
         'docs/development/issue-template',
         'docs/development/enhancement-requests',
+        'docs/development/benchmarking',
       ],
     },
     section('Archive'),
