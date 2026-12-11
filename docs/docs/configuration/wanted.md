@@ -6,7 +6,7 @@ description: "Find the albums you are missing, ask for them and have a plugin fe
 
 ## Wanted Albums
 
-The wanted list is Ampache's list of albums you do not have yet. You look an artist up on MusicBrainz, see everything they released, ask for the albums you want, and a plugin such as [slskd or Headphones](/docs/plugins/plugins#wanted-plugins) goes and gets them.
+The wanted list is Ampache's list of albums you do not have yet. You look an artist up on MusicBrainz, see everything they released, ask for the albums you want, and a plugin such as [slskd or Headphones](/docs/plugins#wanted-plugins) goes and gets them.
 
 The whole path from a name to a download:
 
