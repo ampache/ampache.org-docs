@@ -1814,13 +1814,13 @@ Create a live_stream (radio station) object.
 
 **ACCESS REQUIRED:** 50 (Content Manager) permission to create and edit live_streams
 
-| Input      | Type    | Description                                      | Optional |
-|------------|---------|--------------------------------------------------|---------:|
-| 'filter'   | string  | $object_id to find                               |       NO |
-| 'type'     | string  | `song`, `video`, `podcast_episode` (object_type) |       NO |
-| 'position' | integer | current track time in seconds                    |       NO |
-| 'client'   | string  | Agent string. (Default: 'AmpacheAPI')            |      YES |
-| 'date'     | integer | update time (Default: UNIXTIME())                |      YES |
+| Input      | Type   | Description                                                          | Optional |
+|------------|--------|----------------------------------------------------------------------|---------:|
+| 'name'     | string | Stream title                                                         |       NO |
+| 'url'      | string | URL of the http/s stream                                             |       NO |
+| 'codec'    | string | `mp3`, `flac`, `ogg`, `vorbis`, `opus`, `aac`, `alac` (stream codec) |       NO |
+| 'catalog'  | string | Catalog ID to associate with this stream                             |       NO |
+| 'site_url' | string | Homepage URL of the stream                                           |      YES |
 
 * return
 
@@ -1844,11 +1844,9 @@ Delete an existing live_stream (radio station). (if it exists)
 
 **ACCESS REQUIRED:** 50 (Content Manager) permission to create and edit live_streams
 
-| Input    | Type   | Description                                      | Optional |
-|----------|--------|--------------------------------------------------|---------:|
-| 'filter' | string | $object_id to delete                             |       NO |
-| 'type'   | string | `song`, `video`, `podcast_episode` (object_type) |       NO |
-| 'client' | string | Agent string. (Default: 'AmpacheAPI')            |      YES |
+| Input    | Type   | Description          | Optional |
+|----------|--------|----------------------|---------:|
+| 'filter' | string | $object_id to delete |       NO |
 
 * return
 
@@ -1872,13 +1870,14 @@ Edit a live_stream (radio station) object.
 
 **ACCESS REQUIRED:** 50 (Content Manager) permission to create and edit live_streams
 
-| Input      | Type    | Description                                      | Optional |
-|------------|---------|--------------------------------------------------|---------:|
-| 'filter'   | string  | $object_id to find                               |       NO |
-| 'type'     | string  | `song`, `video`, `podcast_episode` (object_type) |       NO |
-| 'position' | integer | current track time in seconds                    |       NO |
-| 'client'   | string  | Agent string. (Default: 'AmpacheAPI')            |      YES |
-| 'date'     | integer | update time (Default: UNIXTIME())                |      YES |
+| Input      | Type   | Description                                                          | Optional |
+|------------|--------|----------------------------------------------------------------------|---------:|
+| 'filter'   | string | $object_id to find                                                   |       NO |
+| 'name'     | string | Stream title                                                         |      YES |
+| 'url'      | string | URL of the http/s stream                                             |      YES |
+| 'codec'    | string | `mp3`, `flac`, `ogg`, `vorbis`, `opus`, `aac`, `alac` (stream codec) |      YES |
+| 'catalog'  | string | Catalog ID to associate with this stream                             |      YES |
+| 'site_url' | string | Homepage URL of the stream                                           |      YES |
 
 * return
 

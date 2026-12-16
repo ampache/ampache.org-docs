@@ -1945,6 +1945,7 @@ Each `collection` entry ([CollectionObject](#collection)):
 | type                       | string  |   YES    |    NO    |       |
 | object_type                | string  |   YES    |    NO    |       |
 | items                      | integer |    NO    |    NO    |       |
+| art                        | string  |   YES    |    NO    |       |
 | has_art                    | boolean |    NO    |    NO    |       |
 | creation_date              | integer |    NO    |    NO    |       |
 | last_update                | integer |    NO    |    NO    |       |
@@ -1985,6 +1986,7 @@ Returns a single object.
 | type                       | string  |   YES    |    NO    |       |
 | object_type                | string  |   YES    |    NO    |       |
 | items                      | integer |    NO    |    NO    |       |
+| art                        | string  |   YES    |    NO    |       |
 | has_art                    | boolean |    NO    |    NO    |       |
 | creation_date              | integer |    NO    |    NO    |       |
 | last_update                | integer |    NO    |    NO    |       |
@@ -2036,9 +2038,9 @@ Positions are dense and 1-based. They are renumbered whenever a member is added,
 
 Returns a single object.
 
-| Field      | Type   | Nullable | Optional | Notes                                                                                                                                        |
-|------------|--------|:--------:|:--------:|----------------------------------------------------------------------------------------------------------------------------------------------|
-| collection | object |    NO    |    NO    | `{id, name, owner, type, object_type, items, has_art, creation_date, last_update, playlist_folder_id, playlist_folder_sort_order, contents}` |
+| Field      | Type   | Nullable | Optional | Notes                                                                                                                                             |
+|------------|--------|:--------:|:--------:|---------------------------------------------------------------------------------------------------------------------------------------------------|
+| collection | object |    NO    |    NO    | `{id, name, owner, type, object_type, items, art, has_art, creation_date, last_update, playlist_folder_id, playlist_folder_sort_order, contents}` |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -2078,6 +2080,7 @@ Returns a single object.
 | type                       | string  |   YES    |    NO    |       |
 | object_type                | string  |   YES    |    NO    |       |
 | items                      | integer |    NO    |    NO    |       |
+| art                        | string  |   YES    |    NO    |       |
 | has_art                    | boolean |    NO    |    NO    |       |
 | creation_date              | integer |    NO    |    NO    |       |
 | last_update                | integer |    NO    |    NO    |       |
@@ -2139,6 +2142,7 @@ Returns a single object.
 | type                       | string  |   YES    |    NO    |       |
 | object_type                | string  |   YES    |    NO    |       |
 | items                      | integer |    NO    |    NO    |       |
+| art                        | string  |   YES    |    NO    |       |
 | has_art                    | boolean |    NO    |    NO    |       |
 | creation_date              | integer |    NO    |    NO    |       |
 | last_update                | integer |    NO    |    NO    |       |
@@ -3497,6 +3501,8 @@ Each `label` entry ([LabelObject](#label)):
 | mbid          | string  |   YES    |    NO    |       |
 | country       | string  |   YES    |    NO    |       |
 | active        | boolean |    NO    |    NO    |       |
+| art           | string  |   YES    |    NO    |       |
+| has_art       | boolean |    NO    |    NO    |       |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -3542,6 +3548,8 @@ Returns a single object.
 | mbid          | string  |   YES    |    NO    |       |
 | country       | string  |   YES    |    NO    |       |
 | active        | boolean |    NO    |    NO    |       |
+| art           | string  |   YES    |    NO    |       |
+| has_art       | boolean |    NO    |    NO    |       |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -3940,14 +3948,16 @@ Returns a list of `live_stream`.
 
 Each `live_stream` entry ([LiveStreamObject](#live_stream)):
 
-| Field    | Type   | Nullable | Optional | Notes |
-|----------|--------|:--------:|:--------:|-------|
-| id       | string |    NO    |    NO    |       |
-| name     | string |   YES    |    NO    |       |
-| url      | string |   YES    |    NO    |       |
-| codec    | string |   YES    |    NO    |       |
-| catalog  | string |    NO    |    NO    |       |
-| site_url | string |   YES    |    NO    |       |
+| Field    | Type    | Nullable | Optional | Notes |
+|----------|---------|:--------:|:--------:|-------|
+| id       | string  |    NO    |    NO    |       |
+| name     | string  |   YES    |    NO    |       |
+| url      | string  |   YES    |    NO    |       |
+| codec    | string  |   YES    |    NO    |       |
+| catalog  | string  |    NO    |    NO    |       |
+| site_url | string  |   YES    |    NO    |       |
+| art      | string  |   YES    |    NO    |       |
+| has_art  | boolean |    NO    |    NO    |       |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -3977,14 +3987,16 @@ This returns a single live_stream
 
 Returns a single object.
 
-| Field    | Type   | Nullable | Optional | Notes |
-|----------|--------|:--------:|:--------:|-------|
-| id       | string |    NO    |    NO    |       |
-| name     | string |   YES    |    NO    |       |
-| url      | string |   YES    |    NO    |       |
-| codec    | string |   YES    |    NO    |       |
-| catalog  | string |    NO    |    NO    |       |
-| site_url | string |   YES    |    NO    |       |
+| Field    | Type    | Nullable | Optional | Notes |
+|----------|---------|:--------:|:--------:|-------|
+| id       | string  |    NO    |    NO    |       |
+| name     | string  |   YES    |    NO    |       |
+| url      | string  |   YES    |    NO    |       |
+| codec    | string  |   YES    |    NO    |       |
+| catalog  | string  |    NO    |    NO    |       |
+| site_url | string  |   YES    |    NO    |       |
+| art      | string  |   YES    |    NO    |       |
+| has_art  | boolean |    NO    |    NO    |       |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -4020,14 +4032,16 @@ Create a live_stream (radio station) object.
 
 Returns a single object.
 
-| Field    | Type   | Nullable | Optional | Notes |
-|----------|--------|:--------:|:--------:|-------|
-| id       | string |    NO    |    NO    |       |
-| name     | string |   YES    |    NO    |       |
-| url      | string |   YES    |    NO    |       |
-| codec    | string |   YES    |    NO    |       |
-| catalog  | string |    NO    |    NO    |       |
-| site_url | string |   YES    |    NO    |       |
+| Field    | Type    | Nullable | Optional | Notes |
+|----------|---------|:--------:|:--------:|-------|
+| id       | string  |    NO    |    NO    |       |
+| name     | string  |   YES    |    NO    |       |
+| url      | string  |   YES    |    NO    |       |
+| codec    | string  |   YES    |    NO    |       |
+| catalog  | string  |    NO    |    NO    |       |
+| site_url | string  |   YES    |    NO    |       |
+| art      | string  |   YES    |    NO    |       |
+| has_art  | boolean |    NO    |    NO    |       |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
@@ -4090,14 +4104,16 @@ Edit a live_stream (radio station) object.
 
 Returns a single object.
 
-| Field    | Type   | Nullable | Optional | Notes |
-|----------|--------|:--------:|:--------:|-------|
-| id       | string |    NO    |    NO    |       |
-| name     | string |   YES    |    NO    |       |
-| url      | string |   YES    |    NO    |       |
-| codec    | string |   YES    |    NO    |       |
-| catalog  | string |    NO    |    NO    |       |
-| site_url | string |   YES    |    NO    |       |
+| Field    | Type    | Nullable | Optional | Notes |
+|----------|---------|:--------:|:--------:|-------|
+| id       | string  |    NO    |    NO    |       |
+| name     | string  |   YES    |    NO    |       |
+| url      | string  |   YES    |    NO    |       |
+| codec    | string  |   YES    |    NO    |       |
+| catalog  | string  |    NO    |    NO    |       |
+| site_url | string  |   YES    |    NO    |       |
+| art      | string  |   YES    |    NO    |       |
+| has_art  | boolean |    NO    |    NO    |       |
 <!-- GENERATED:RESPONSE:END -->
 
 * throws
