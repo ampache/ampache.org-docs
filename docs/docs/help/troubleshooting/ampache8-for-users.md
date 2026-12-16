@@ -69,6 +69,7 @@ The player now shows the current title, artist, album and art, along with a live
 The web player now saves what it is playing, so you can carry on after you sign out or switch device.
 
 * The queue, the song that was playing and how far into it you were are saved a couple of seconds after you play, pause or stop
+* Your place is not tracked while a song plays. It is saved when you play, pause or stop, and when you close the tab, so pause before you leave if you want an exact spot
 * When you sign in with an empty play queue, the saved queue is put back in the right bar and a **Continue** button appears under the other buttons
 * **Continue** starts the saved song from the second you left it. It does not start on its own, and it goes away once you play something, clear the queue or press it
 * Random picks, such as a random album or a random search, and Democratic play are kept too. They start again from the beginning, because a random pick has no place to return to. In the right bar they show as `Random Album: Name` or `Democratic: Name`

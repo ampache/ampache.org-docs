@@ -57,6 +57,32 @@ You will need to enable and configure transcoding in the config file before it w
 
 Ampache8 also adds per-user dynamic downsampling and per-player bitrate overrides, both preferences rather than config options: `max_bit_rate`/`min_bit_rate` cap and floor a user's own transcode bitrate, and `transcode_bitrate_webplayer`/`transcode_bitrate_api` override the site-wide `transcode_bitrate` per player (`0` uses the default).
 
+### Transcode only one format for the webplayer
+
+Some browsers cannot play every format you store (Firefox cannot play AIFF, for example). To transcode that format for the webplayer and stream everything else unchanged, set the format per type rather than per player:
+
+```INI
+; other players keep streaming the original file unless they ask for a transcode
+transcode_aiff                  = allowed
+; the webplayer must transcode it
+transcode_player_webplayer_aiff = required
+; the output format for this input type
+encode_target_aiff              = mp3
+```
+
+Then leave the **Transcode output format - Audio Default** and **Transcode output format - Web Player (overrides default)** preferences empty. Those two apply to every input format, so setting either one makes Ampache try to transcode everything that is not already in that format.
+
+The keys are per file extension, so repeat the three lines for `aif` if you have files with that extension.
+
+The output format is chosen in this order, and the first match wins:
+
+1. An explicit `format=` request parameter
+2. The player preference (`encode_player_webplayer_target` or `encode_player_api_target`)
+3. `encode_target_TYPE` for the input format
+4. The default `encode_target`
+
+A file already in the chosen output format is streamed as it is rather than re-encoded to itself.
+
 ```INI
 ; Command configuration. Substitutions will be made as follows:
 ; %FILE% => filename

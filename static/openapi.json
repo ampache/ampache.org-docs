@@ -5942,9 +5942,13 @@
             "type": "string",
             "description": "Client/agent name recorded with the request."
           },
-          "version": {
+          "app_version": {
             "type": "string",
             "description": "The app version, shown to the approving user."
+          },
+          "version": {
+            "type": "string",
+            "description": "Selects the API version; it is not the app version, use app_version."
           }
         },
         "additionalProperties": true
@@ -99563,6 +99567,18 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/UserId"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cond"
+          },
+          {
+            "$ref": "#/components/parameters/Sort"
           }
         ],
         "responses": {
@@ -101256,9 +101272,18 @@
           },
           {
             "in": "query",
-            "name": "version",
+            "name": "app_version",
             "required": false,
             "description": "The app version, shown to the approving user.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "description": "Selects the API version; it is not the app version, use app_version.",
             "schema": {
               "type": "string"
             }
@@ -101531,7 +101556,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "name of the queue, normally the client that saved it"
+            "description": "id of the queue; the name of the client that saved it also works"
           }
         ],
         "responses": {
@@ -101577,7 +101602,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "name of the queue, normally the client that saved it"
+            "description": "id of the queue; the name of the client that saved it also works"
           },
           {
             "in": "query",
@@ -101666,7 +101691,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "name of the queue, normally the client that saved it"
+            "description": "id of the queue; the name of the client that saved it also works"
           }
         ],
         "responses": {
@@ -101714,7 +101739,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "name of the queue, normally the client that saved it"
+            "description": "id of the queue; the name of the client that saved it also works"
           },
           {
             "in": "query",

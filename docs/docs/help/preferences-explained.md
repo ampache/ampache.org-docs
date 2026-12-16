@@ -342,7 +342,9 @@ Feature switches and API behavior.
 | `subsonic_legacy`             | Enable legacy Subsonic API responses for compatibility issues                        | `0`       | boolean | User         |
 | `subsonic_single_user_data`   | Use single user data for Subsonic API responses                                      | `1`       | boolean | User         |
 
-Ampache serves API versions 3, 4, 5, 6 and 8 at the same time. Turning one off does not reject the client — the request rolls forward to the next enabled version. `api_force_version` overrides the version the client asks for entirely, which is the setting to reach for when a client is pinned to an old version and misbehaving. See the [API documentation](/api) for what each version answers.
+Ampache serves API versions 3, 4, 5, 6 and 8 at the same time. Turning one off does not reject the client — the request rolls forward to the next enabled version. `api_force_version` overrides the version the client asks for entirely, which is the setting to reach for when a client is pinned to an old version and misbehaving. Setting it to `-1` turns the API off for that account, and an administrator can set it for any user. The account answers HTTP `403`. See the [API documentation](/api) for what each version answers.
+
+`api_enable_N` is a user preference. An administrator who does not want users changing it can raise the preference level to admin.
 
 `subsonic_legacy` reverts you to plain Subsonic 1.16.1 responses without OpenSubsonic fields or extensions. Ampache8 turns it off for every user on upgrade so everyone starts on OpenSubsonic.
 

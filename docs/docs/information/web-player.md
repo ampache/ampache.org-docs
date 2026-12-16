@@ -34,7 +34,7 @@ See [Ampache8 for Users](/docs/help/troubleshooting/ampache8-for-users#the-web-p
 
 ## Saved play queues
 
-The web player saves its queue, the current song and your place in it, and offers to continue it the next time you sign in. A **Continue** button appears in the right bar when there is a saved queue to pick up. Your saved queues are listed in the **Play Queues** tab of your user page.
+The web player saves its queue, the current song and your place in it, and offers to continue it the next time you sign in. Your place is saved when you play, pause or stop, and when you close the tab, not continuously. A **Continue** button appears in the right bar when there is a saved queue to pick up. Your saved queues are listed in the **Play Queues** tab of your user page.
 
 Turn it off with the `Save the play queue so it can be resumed later` preference. See [Ampache8 for Users](/docs/help/troubleshooting/ampache8-for-users#pick-up-where-you-left-off-saved-play-queues) for what is kept and what is not.
 

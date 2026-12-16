@@ -46,7 +46,8 @@ This is the rule that matters most for client authors.
 * `md5` is a hash of the ids in the result. JSON and XML use the same ids.
 * Lists accept `limit` and `offset`. The default limit is 5000. A negative `limit` or `offset` is ignored.
 * A list with nothing in it is still a list, with `total_count` 0.
-* A few lists are bare, with no `total_count` or `md5`: `users`, `now_playing`, `timeline`, `last_shouts`, `democratic`, `sonic_match`, `preferences`, `search_rules` and `localplay_songs`. They are lists of records rather than library objects.
+* `users`, `now_playing`, `timeline`, `last_shouts`, `democratic`, `following`, `followers`, `index` and the preference lists carry `total_count` and `md5` like any other list.
+* A few lists are still bare, with no `total_count` or `md5`: `sonic_match`, `search_rules` and `localplay_songs`. They are lists of records rather than library objects.
 
 **Why?** A single item and a list used to need different parsing for every type. With one rule a client has one code path for reading a list and one for reading an item.
 
@@ -132,6 +133,33 @@ All remaining Ampache dates should be returned as an integer using Unix epoch ti
 
 *Why:* checking access first stops a method leaking which ids exist, and one validation order means one set of error codes to handle.
 
+## Decisions
+
+These are choices that were made on purpose. Each one is kept, so a client can rely on it.
+
+### Requests and parameters
+
+* **The REST path wins.** In a REST request the values in the path (`version`, `action`, `type`, `filter`, `catalog`) replace any query or body parameter of the same name. A query string cannot redirect a path.
+* **A bad value is passed through.** Unless a parameter is a required type, an unknown `sort`, `cond`, `mode` or an odd `limit` is accepted, not refused. Ampache only rejects input that would break the request.
+* **REST verbs are not enforced.** A `GET` may reach a method that is documented as `POST`. This keeps older clients working, and a stricter check may come in a later version.
+* **Usernames can be numbers.** A user may be named `2`. `username` always means a name. `filter` is read as an id first, so send `username` to look up a number-named account.
+* **Aliases keep working until API9.** `podcast_update` (for `update_podcast`), `catalog_create` (for `catalog_add`) and `playlist_remove_song` (for `playlist_remove`) are still accepted, and all three are removed in API9.
+
+### Responses
+
+* **A missing item is a 404 on API8.** A `bookmark`, `share` or art that does not exist, or one the caller may not see, answers `4704` and HTTP `404`. API6 and older keep answering `200`.
+* **`user_create` returns the user.** API8 answers with the new user object, and no `success` message. API6 still answers `success`.
+* **Total counts are the result size.** `collection_items` does not report a total for the whole collection, because a collection is a mixed ordered list.
+* **Smartlist ids are kept.** A smartlist is addressed as `smart_N` in lists and `N` in the smartlist methods. `search` and `smartlist` are both accepted as its type.
+* **Play queues use a numeric id.** A queue can also be addressed by the name of the client that saved it.
+* **Following and followers are user lists.** They accept the user `cond` and `sort` values plus `follow_date`. Disabled accounts are hidden from everyone but an admin.
+
+### Access
+
+* **Guests are real accounts.** A guest has a username and password at level 5. Paths and objects are not hidden from a guest because of that level.
+* **API access is an admin setting.** An administrator can turn the API off for an account with `api_force_version` set to `-1`. The account then answers HTTP `403`. Turning off a version with `api_enable_N` is a user preference, and an administrator can raise its level to stop users changing it.
+* **QuickConnect `version` is the API version.** `quickconnect_initiate` reads the client's own version from `app_version`.
+
 ## Rules for changing the API
 
 * New methods are added to API8 only. Older versions never gain a method.
@@ -140,7 +168,7 @@ All remaining Ampache dates should be returned as an integer using Unix epoch ti
 * A new parameter is optional and its default is the old behavior.
 * A new response field may appear in an object. Clients must ignore fields they do not know.
 * A deprecation names the replacement and says the old form still works. A removal version is only written down when removal
-  is decided. `playlist_remove_song` and the `filter` replacements for `catalog`, `id`, `username`, `url` and `oid`,
+  is decided. `playlist_remove_song`, `podcast_update`, `catalog_create` and the `filter` replacements for `catalog`, `id`, `username`, `url` and `oid`,
   and `object_type` for `type`, are the ones decided for **API9**.
 * Every parameter and response a method has is documented in the OpenAPI spec and the method reference. Both are generated
   and checked, so the docs cannot drift from the code.
