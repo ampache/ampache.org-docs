@@ -38,9 +38,21 @@ To separate Ampache from the http codes it's been decided to prefix our codes wi
   * The API is disabled. Enable 'access_control' in your config
 * **4701** Received Invalid Handshake
   * This is a temporary error, this means no valid session was passed or the handshake failed
+* **4702** Generic Error
+  * The server failed while handling the request; check the server logs
 * **4703** Access Denied
   * The requested method is not available
   * You can check the error message for details about which feature is disabled
+  * The message is `Enable: <config key>` when a feature is turned off in the config:
+    * `allow_video`: video methods, `video` types in `stats`, `get_indexes`, `advanced_search` and bookmarks
+    * `podcast`: podcast methods and podcast types in `stats` and `get_indexes`
+    * `share`: share methods and `get_indexes`
+    * `label`: label methods
+    * `licensing`: license methods
+    * `live_stream`: live stream methods and `get_indexes`
+    * `sociable`: followers, following, toggle_follow, last_shouts, timeline and friends_timeline
+    * `ratings`: rate and flag
+    * `delete_from_disk`: the `remove` task in catalog_file
 * **4704** Not Found
   * The API could not find the requested object
 * **4705** Missing
@@ -268,7 +280,7 @@ Error 4742: Failed Access Check
 ```XML
 <?xml version="1.0" encoding="UTF-8" ?>
 <root>
-    <error errorCode="4710">
+    <error errorCode="4742">
         <errorAction><![CDATA[playlist_delete]]></errorAction>
         <errorType><![CDATA[account]]></errorType>
         <errorMessage><![CDATA[Require: 100]]></errorMessage>

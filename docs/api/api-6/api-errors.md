@@ -28,7 +28,8 @@ An API6 error has the following parts:
 * Use errorType 'system' for things users can't change / server config
 * Use errorType 'account' for user issues (password, perms, auth, etc)
 * All other errorTypes should return the parameter name that caused the error. (type, filter, email, etc)
-* errorMessage must be a translated string to allow devs to show things for the user in their language.
+* errorMessage is a US English string (Ampache 6.4.0+). Do not parse it; use the code, action and type.
+* API6 answers with HTTP 200 and puts the error in the body. Check for the `error` object, not the HTTP status. The exceptions are `get_art` with a missing parameter (HTTP 400) and `stream` and `download` (HTTP 400 for a missing parameter, 404 for a missing object).
 
 ## Error Codes
 
@@ -40,6 +41,8 @@ To separate Ampache from the http codes it's been decided to prefix our codes wi
   * The API is disabled. Enable 'access_control' in your config
 * **4701** Received Invalid Handshake
   * This is a temporary error, this means no valid session was passed or the handshake failed
+* **4702** Generic Error
+  * Something failed on the server while handling the request. Check the server debug log
 * **4703** Access Denied
   * The requested method is not available
   * You can check the error message for details about which feature is disabled

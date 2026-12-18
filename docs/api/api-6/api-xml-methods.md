@@ -8,15 +8,15 @@ description: "API documentation"
 
 Let's go through come calls and examples that you can do for each XML method.
 
-With the exception of Binary methods, all responses will return a HTTP 200 response.
+With the exception of Binary methods, all responses will return a HTTP 200 response (errors are returned in the body).
 
 Also remember that Binary data methods will not return xml; just the file/data you have requested.
 
-Binary methods will also return:
+Binary methods are the exception:
 
-* HTTP 400 responses for a bad or incomplete request
-* HTTP 404 responses where the requests data was not found
-* HTTP 416 responses where the stream is unable to return the requested content-range
+* `stream` and `download` answer with an HTTP 302 redirect to the `/play/` url for the object (follow it to get the file). A bad or incomplete request is reported as a normal API error in the body.
+* `get_art` returns the image. A missing image is an empty HTTP 404.
+* The `/play/` url can answer with HTTP 400 (bad request), 404 (not found) and 416 (unable to return the requested content-range)
 
 For information about about how playback works and what a client can expect from Ampache check out [API Media Methods](https://ampache.org/api/api-media-methods)
 
@@ -260,6 +260,15 @@ Get your server preferences
 
 Get ids and usernames for your site
 
+| Input    | Type    | Description                                                                   | Optional |
+|----------|---------|-------------------------------------------------------------------------------|---------:|
+| 'offset' | integer | Return results starting from this index position                              |      YES |
+| 'limit'  | integer | Maximum number of results to return                                           |      YES |
+| 'cond'   | string  | Apply additional filters to the browse using `;` separated comma string pairs |      YES |
+|          |         | (e.g. 'filter1,value1;filter2,value2')                                        |          |
+| 'sort'   | string  | Sort name or comma-separated key pair. (e.g. 'name,order')                    |      YES |
+|          |         | Default order 'ASC' (e.g. 'name,ASC' == 'name')                               |          |
+
 * return
 
 ```XML
@@ -319,16 +328,16 @@ Just add 1 to the rule value to create a new group of rules.
 * Optional (Metadata searches **only**)
   * rule_1_subtype
 
-| Input    | Type    | Description                                            | Optional |
-|----------|---------|--------------------------------------------------------|---------:|
-| operator | string  | and, or (whether to match one rule or all)             |       NO |
-| rule_*   | array   | [`rule_1`, `rule_1_operator`, `rule_1_input`]          |       NO |
-| rule_*   | array   | [`rule_2`, `rule_2_operator`, `rule_2_input`], [etc]   |      YES |
-| type     | string  | `song`, `album`, `artist`, `label`, `playlist`         |       NO |
-|          |         | `podcast`, `podcast_episode`, `genre`, `user`, `video` |          |
-| random   | boolean | `0`, `1` (random order of results; default to 0)       |      YES |
-| 'offset' | integer | Return results starting from this index position       |      YES |
-| 'limit'  | integer | Maximum number of results to return                    |      YES |
+| Input    | Type    | Description                                                                          | Optional |
+|----------|---------|--------------------------------------------------------------------------------------|---------:|
+| operator | string  | and, or (whether to match one rule or all; default: and)                             |      YES |
+| rule_*   | array   | [`rule_1`, `rule_1_operator`, `rule_1_input`]                                        |       NO |
+| rule_*   | array   | [`rule_2`, `rule_2_operator`, `rule_2_input`], [etc]                                 |      YES |
+| type     | string  | `song`, `album`, `artist`, `song_artist`, `album_artist`, `label`                    |      YES |
+|          |         | `playlist`, `podcast`, `podcast_episode`, `genre`, `user`, `video` (default: `song`) |          |
+| random   | boolean | `0`, `1` (random order of results; default to 0)                                     |      YES |
+| 'offset' | integer | Return results starting from this index position                                     |      YES |
+| 'limit'  | integer | Maximum number of results to return                                                  |      YES |
 
 * return
 
@@ -358,7 +367,7 @@ This returns albums based on the provided search filters
 | Input     | Type       | Description                                                                                        | Optional |
 |-----------|------------|----------------------------------------------------------------------------------------------------|---------:|
 | 'filter'  | string     | Filter results to match this string                                                                |      YES |
-| 'include' | string     | `albums`, `songs` (include child objects in the response)                                          |      YES |
+| 'include' | string     | `songs` (include child objects in the response)                                                    |      YES |
 | 'exact'   | boolean    | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)                                    |      YES |
 | 'add'     | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date    |      YES |
 | 'update'  | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
@@ -573,10 +582,12 @@ This returns the songs of the specified artist
 
 Get information about bookmarked media this user is allowed to manage.
 
-| Input     | Type    | Description                                     | Optional |
-|-----------|---------|-------------------------------------------------|---------:|
-| 'client'  | string  | filter by the agent/client name                 |      YES |
-| 'include' | integer | 0,1, if true include the object in the bookmark |      YES |
+| Input     | Type    | Description                                      | Optional |
+|-----------|---------|--------------------------------------------------|---------:|
+| 'client'  | string  | filter by the agent/client name                  |      YES |
+| 'include' | integer | 0,1, if true include the object in the bookmark  |      YES |
+| 'offset'  | integer | Return results starting from this index position |      YES |
+| 'limit'   | integer | Maximum number of results to return              |      YES |
 
 * return
 
@@ -654,11 +665,11 @@ Create a placeholder for the current media that you can return to later.
 
 Delete an existing bookmark. (if it exists)
 
-| Input    | Type   | Description                                      | Optional |
-|----------|--------|--------------------------------------------------|---------:|
-| 'filter' | string | $object_id to delete                             |       NO |
-| 'type'   | string | `song`, `video`, `podcast_episode` (object_type) |       NO |
-| 'client' | string | Agent string.                                    |      YES |
+| Input    | Type   | Description                                                                        | Optional |
+|----------|--------|------------------------------------------------------------------------------------|---------:|
+| 'filter' | string | $object_id to delete (the bookmark id when type is `bookmark`)                     |       NO |
+| 'type'   | string | `bookmark`, `song`, `video`, `podcast_episode` (object_type) (Default: `bookmark`) |      YES |
+| 'client' | string | Agent string.                                                                      |      YES |
 
 * return
 
@@ -674,7 +685,7 @@ Delete an existing bookmark. (if it exists)
 <root><error></root>
 ```
 
-[Example](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/xml-responses/bookmark_delete)
+[Example](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/xml-responses/bookmark_delete.xml)
 
 ### bookmark_edit
 
@@ -713,8 +724,8 @@ Return children of a parent object in a folder traversal/browse style. If you do
 
 | Input     | Type       | Description                                                                                        | Optional |
 |-----------|------------|----------------------------------------------------------------------------------------------------|---------:|
-| 'filter'  | string     | object_id                                                                                          |      YES |
-| 'type'    | string     | 'root', 'catalog', 'artist', 'album', 'podcast'                                                    |      YES |
+| 'filter'  | string     | object_id (required unless type is 'root')                                                         |      YES |
+| 'type'    | string     | 'root', 'catalog', 'artist', 'album_artist', 'album', 'podcast'                                    |      YES |
 | 'catalog' | string     | catalog ID you are browsing                                                                        |      YES |
 | 'add'     | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date    |      YES |
 | 'update'  | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
@@ -758,15 +769,13 @@ Return children of a parent object in a folder traversal/browse style. If you do
 
 This searches the catalogs and returns... catalogs
 
-| Input    | Type    | Description                                                                    | Optional |
-|----------|---------|--------------------------------------------------------------------------------|---------:|
-| 'filter' | string  | `music`, `clip`, `tvshow`, `movie`, `personal_video`, `podcast` (Catalog type) |      YES |
-| 'offset' | integer | Return results starting from this index position                               |      YES |
-| 'limit'  | integer | Maximum number of results to return                                            |      YES |
-| 'cond'   | string  | Apply additional filters to the browse using `;` separated comma string pairs  |      YES |
-|          |         | (e.g. 'filter1,value1;filter2,value2')                                         |          |
-| 'sort'   | string  | Sort name or comma-separated key pair. (e.g. 'name,order')                     |      YES |
-|          |         | Default order 'ASC' (e.g. 'name,ASC' == 'name')                                |          |
+| Input    | Type    | Description                                                                                                          | Optional |
+|----------|---------|----------------------------------------------------------------------------------------------------------------------|---------:|
+| 'filter' | string  | `music`, `clip`, `tvshow`, `movie`, `personal_video`, `podcast` (Catalog type)                                       |      YES |
+| 'offset' | integer | Return results starting from this index position                                                                     |      YES |
+| 'limit'  | integer | Maximum number of results to return                                                                                  |      YES |
+| 'cond'   | string  | Apply additional filters to the browse using `;` separated comma string pairs (e.g. 'filter1,value1;filter2,value2') |      YES |
+| 'sort'   | string  | Sort name or comma separated key pair. Order default `ASC` (e.g. 'name,ASC' and 'name' are the same)                 |      YES |
 
 * return
 
@@ -818,11 +827,11 @@ Kick off a catalog update or clean for the selected catalog
 
 **NOTE** `filter` is available in Ampache 7.9.0 and higher. `catalog` will be deprecated and removed in a future release.
 
-| Input     | Type   | Description                         | Optional |
-|-----------|--------|-------------------------------------|---------:|
-| 'task'    | string | `add_to_catalog`, `clean_catalog`   |       NO |
-| 'catalog' | string | $catalog_id                         |       NO |
-| 'filter'  | string | Alias of `catalog` (Ampache 7.9.0+) |      YES |
+| Input     | Type   | Description                                                                          | Optional |
+|-----------|--------|--------------------------------------------------------------------------------------|---------:|
+| 'task'    | string | `add_to_catalog`, `clean_catalog`, `verify_catalog`, `gather_art`, `garbage_collect` |       NO |
+| 'catalog' | string | $catalog_id                                                                          |       NO |
+| 'filter'  | string | Alias of `catalog` (Ampache 7.9.0+)                                                  |      YES |
 
 * return
 
@@ -844,21 +853,20 @@ Kick off a catalog update or clean for the selected catalog
 
 ### catalog_add
 
-Create a public url that can be used by anyone to stream media.
-Takes the file id with optional description and expires parameters.
+Create a new catalog. `username` and `password` are required for the `remote`, `subsonic` and `seafile` types.
 
 **ACCESS REQUIRED:** 75 (Catalog Manager)
 
-| Input            | Type   | Description                                                                      | Optional |
-|------------------|--------|----------------------------------------------------------------------------------|---------:|
-| 'name'           | string | Name for the catalog                                                             |       NO |
-| 'path'           | string | URL or folder path for your catalog                                              |       NO |
-| 'type'           | string | 'local', 'beets', 'remote', 'subsonic', 'seafile', 'beetsremote' Default: local  |      YES |
-| 'media_type'     | string | 'music', 'podcast', 'clip', 'tvshow', 'movie', 'personal_video' Default: 'music' |      YES |
-| 'file_pattern'   | string | Pattern used identify tags from the file name. Default: '%T - %t'                |      YES |
-| 'folder_pattern' | string | Pattern used identify tags from the folder name. Default: '%a/%A'                |      YES |
-| 'username'       | string | login to remote catalog ('remote', 'subsonic', 'seafile', 'beetsremote')         |      YES |
-| 'password'       | string | password to remote catalog ('remote', 'subsonic', 'seafile', 'beetsremote')      |      YES |
+| Input            | Type   | Description                                                                               | Optional |
+|------------------|--------|-------------------------------------------------------------------------------------------|---------:|
+| 'name'           | string | Name for the catalog                                                                      |       NO |
+| 'path'           | string | URL or folder path for your catalog                                                       |       NO |
+| 'type'           | string | 'local', 'beets', 'remote', 'subsonic', 'seafile' Default: local                          |      YES |
+| 'media_type'     | string | 'music', 'podcast', 'video', 'clip', 'tvshow', 'movie', 'personal_video' Default: 'music' |      YES |
+| 'file_pattern'   | string | Pattern used identify tags from the file name. Default: '%T - %t'                         |      YES |
+| 'folder_pattern' | string | Pattern used identify tags from the folder name. Default: '%a/%A'                         |      YES |
+| 'username'       | string | login to remote catalog ('remote', 'subsonic', 'seafile')                                 |      YES |
+| 'password'       | string | password to remote catalog ('remote', 'subsonic', 'seafile')                              |      YES |
 
 * return
 
@@ -875,7 +883,6 @@ Takes the file id with optional description and expires parameters.
 <root><error></root>
 ```
 
-[Example](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/xml-responses/catalog_create.xml)
 
 ### catalog_delete
 
@@ -901,7 +908,6 @@ Delete an existing catalog.
 <root><error></root>
 ```
 
-[Example](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/xml-responses/catalog_delete.xml)
 
 ### catalog_file
 
@@ -1051,15 +1057,16 @@ This flags a library item as a favorite
 * Setting flag to true (1) will set the flag
 * Setting flag to false (0) will remove the flag
 
-**NOTE** `filter` is available in Ampache 7.9.0 and higher. `id` will be deprecated and removed in a future release.
+**NOTE** `filter` is available in Ampache 7.9.0 and higher. `id` keeps working.
 
-| Input    | Type    | Description                                           | Optional |
-|----------|---------|-------------------------------------------------------|---------:|
-| 'type'   | string  | `song`, `album`, `artist`, `playlist`, `podcast`      |       NO |
-|          |         | `podcast_episode`, `video`, `tvshow`, `tvshow_season` |          |
-| 'id'     | string  | $object_id                                            |       NO |
-| 'filter' | string  | Alias of `id` (Ampache 7.9.0+)                        |      YES |
-| 'flag'   | boolean | `0`, `1`                                              |       NO |
+| Input    | Type    | Description                                      | Optional |
+|----------|---------|--------------------------------------------------|---------:|
+| 'type'   | string  | `song`, `album`, `artist`, `playlist`, `podcast` |       NO |
+|          |         | `podcast_episode`, `video`, `live_stream`        |          |
+| 'id'     | string  | $object_id                                       |       NO |
+| 'filter' | string  | Alias of `id` (Ampache 7.9.0+)                   |      YES |
+| 'flag'   | boolean | `0`, `1`                                         |       NO |
+| 'date'   | integer | UNIXTIME() of the flag (Default: now)            |      YES |
 
 * return
 
@@ -1138,7 +1145,7 @@ This get current user friends timeline
 | Input   | Type    | Description                         | Optional |
 |---------|---------|-------------------------------------|---------:|
 | 'limit' | integer | Maximum number of results to return |      YES |
-| 'since' | integer | UNIXTIME()                          |       NO |
+| 'since' | integer | UNIXTIME() (Default: 0)             |      YES |
 
 * return
 
@@ -1359,20 +1366,21 @@ Return External plugin metadata searching by object id and type
 <root><error></root>
 ```
 
-[Example](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/xml-responses/get_external_metadata.xml)
 
 ### get_indexes
 
 This takes a collection of inputs and returns ID + name for the object type
 
-**NOTE** This method is depreciated and will be removed in **API7** (Use list)
+**NOTE** This method is deprecated (use `list` or `index`). It still works in API6.
 
 | Input         | Type       | Description                                                                                        | Optional |
 |---------------|------------|----------------------------------------------------------------------------------------------------|---------:|
 | 'type'        | string     | `song`, `album`, `artist`, `album_artist`, `song_artist`, `playlist`, `podcast`                    |       NO |
-|               |            | `podcast_episode`, `live_stream`, `catalog`                                                        |          |
+|               |            | `podcast_episode`, `live_stream`, `catalog`, `share`, `video`                                      |          |
 | 'filter'      | string     | Value is Alpha Match for returned results, may be more than one letter/number                      |      YES |
 | 'hide_search' | integer    | `0`, `1` (if true do not include searches/smartlists in the result)                                |      YES |
+| 'exact'       | boolean    | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)                                    |      YES |
+| 'add'         | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date    |      YES |
 | 'update'      | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
 | 'include'     | boolean    | `0`, `1` (include songs in a playlist or episodes in a podcast)                                    |      YES |
 | 'offset'      | integer    | Return results starting from this index position                                                   |      YES |
@@ -1414,7 +1422,7 @@ Return Database lyrics or search with plugins by Song id
 | Input     | Type   | Description                                           | Optional |
 |-----------|--------|-------------------------------------------------------|---------:|
 | 'filter'  | string | $song_id to find                                      |       NO |
-| 'plugins' | string | `0`, `1`, if false disable plugin lookup (default: 1) |       NO |
+| 'plugins' | string | `0`, `1`, if false disable plugin lookup (default: 1) |      YES |
 
 * return
 
@@ -1429,7 +1437,6 @@ Return Database lyrics or search with plugins by Song id
 <root><error></root>
 ```
 
-[Example](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/xml-responses/get_lyrics.xml)
 
 ### get_similar
 
@@ -1505,8 +1512,6 @@ PLAYLIST [Example](https://raw.githubusercontent.com/ampache/python3-ampache/api
 
 PODCAST [Example](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/xml-responses/index%20\(podcast\).xml)
 
-SONG [Example (with include)](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/xml-responses/index%20\(song%20with%20include\).xml)
-
 ARTIST [Example (with include)](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/xml-responses/index%20\(artist%20with%20include\).xml)
 
 ALBUM [Example (with include)](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/xml-responses/index%20\(album%20with%20include\).xml)
@@ -1574,15 +1579,16 @@ This returns a single label
 
 This returns the artists for a label
 
-| Input    | Type    | Description                                                                   | Optional |
-|----------|---------|-------------------------------------------------------------------------------|---------:|
-| 'filter' | string  | UID of label, returns artist XML                                              |       NO |
-| 'offset' | integer | Return results starting from this index position                              |      YES |
-| 'limit'  | integer | Maximum number of results to return                                           |      YES |
-| 'cond'   | string  | Apply additional filters to the browse using `;` separated comma string pairs |      YES |
-|          |         | (e.g. 'filter1,value1;filter2,value2')                                        |          |
-| 'sort'   | string  | Sort name or comma-separated key pair. (e.g. 'name,order')                    |      YES |
-|          |         | Default order 'ASC' (e.g. 'name,ASC' == 'name')                               |          |
+| Input     | Type    | Description                                                                   | Optional |
+|-----------|---------|-------------------------------------------------------------------------------|---------:|
+| 'filter'  | string  | UID of label, returns artist XML                                              |       NO |
+| 'offset'  | integer | Return results starting from this index position                              |      YES |
+| 'limit'   | integer | Maximum number of results to return                                           |      YES |
+| 'include' | string  | `albums`, `songs` (include child objects in the response)                     |      YES |
+| 'cond'    | string  | Apply additional filters to the browse using `;` separated comma string pairs |      YES |
+|           |         | (e.g. 'filter1,value1;filter2,value2')                                        |          |
+| 'sort'    | string  | Sort name or comma-separated key pair. (e.g. 'name,order')                    |      YES |
+|           |         | Default order 'ASC' (e.g. 'name,ASC' == 'name')                               |          |
 
 * return
 
@@ -1723,9 +1729,11 @@ This takes a named array of objects and returning `id`, `name`, `prefix` and `ba
 | Input         | Type       | Description                                                                                        | Optional |
 |---------------|------------|----------------------------------------------------------------------------------------------------|---------:|
 | 'type'        | string     | `song`, `album`, `artist`, `album_artist`, `song_artist`, `playlist`, `podcast`                    |       NO |
-|               |            | `podcast_episode`, `live_stream`, `catalog`                                                        |          |
+|               |            | `podcast_episode`, `live_stream`, `catalog`, `share`, `video`                                      |          |
 | 'filter'      | string     | Value is Alpha Match for returned results, may be more than one letter/number                      |      YES |
 | 'hide_search' | integer    | `0`, `1` (if true do not include searches/smartlists in the result)                                |      YES |
+| 'exact'       | boolean    | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)                                    |      YES |
+| 'add'         | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date    |      YES |
 | 'update'      | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
 | 'offset'      | integer    | Return results starting from this index position                                                   |      YES |
 | 'limit'       | integer    | Maximum number of results to return                                                                |      YES |
@@ -1899,6 +1907,11 @@ Edit a live_stream (radio station) object.
 
 Get what is currently being played by all users.
 
+| Input    | Type    | Description                                      | Optional |
+|----------|---------|--------------------------------------------------|---------:|
+| 'offset' | integer | Return results starting from this index position |      YES |
+| 'limit'  | integer | Maximum number of results to return              |      YES |
+
 * return
 
 ```XML
@@ -1928,6 +1941,8 @@ Return the `now_playing` state when completed
 | 'state'  | string  | `play`, `stop` (Default: `play`)                     |      YES |
 | 'time'   | integer | current play time in whole seconds (Default: 0)      |      YES |
 | 'client' | string  | agent/client name                                    |      YES |
+| 'offset' | integer | Return results starting from this index position     |      YES |
+| 'limit'  | integer | Maximum number of results to return                  |      YES |
 
 * return
 
@@ -1943,26 +1958,24 @@ Return the `now_playing` state when completed
 <root><error></root>
 ```
 
-[Example](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/xml-responses/player.xml)
 
 ### playlists
 
 This returns playlists based on the specified filter
 
-| Input         | Type       | Description                                                                                        | Optional |
-|---------------|------------|----------------------------------------------------------------------------------------------------|---------:|
-| 'filter'      | string     | Filter results to match this string                                                                |      YES |
-| 'hide_search' | integer    | `0`, `1` (if true do not include searches/smartlists in the result)                                |      YES |
-| 'show_dupes'  | integer    | `0`, `1` (if true if true ignore 'api_hide_dupe_searches' setting)                                 |      YES |
-| 'exact'       | boolean    | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)                                    |      YES |
-| 'add'         | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date    |      YES |
-| 'update'      | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
-| 'offset'      | integer    | Return results starting from this index position                                                   |      YES |
-| 'limit'       | integer    | Maximum number of results to return                                                                |      YES |
-| 'cond'        | string     | Apply additional filters to the browse using `;` separated comma string pairs                      |      YES |
-|               |            | (e.g. 'filter1,value1;filter2,value2')                                                             |          |
-| 'sort'        | string     | Sort name or comma-separated key pair. (e.g. 'name,order')                                         |      YES |
-|               |            | Default order 'ASC' (e.g. 'name,ASC' == 'name')                                                    |          |
+| Input         | Type    | Description                                                                   | Optional |
+|---------------|---------|-------------------------------------------------------------------------------|---------:|
+| 'filter'      | string  | Filter results to match this string                                           |      YES |
+| 'hide_search' | integer | `0`, `1` (if true do not include searches/smartlists in the result)           |      YES |
+| 'show_dupes'  | integer | `0`, `1` (if true if true ignore 'api_hide_dupe_searches' setting)            |      YES |
+| 'exact'       | boolean | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)               |      YES |
+| 'include'     | string  | `0`, `1`, `songs` (include playlist items)                                    |      YES |
+| 'offset'      | integer | Return results starting from this index position                              |      YES |
+| 'limit'       | integer | Maximum number of results to return                                           |      YES |
+| 'cond'        | string  | Apply additional filters to the browse using `;` separated comma string pairs |      YES |
+|               |         | (e.g. 'filter1,value1;filter2,value2')                                        |          |
+| 'sort'        | string  | Sort name or comma-separated key pair. (e.g. 'name,order')                    |      YES |
+|               |         | Default order 'ASC' (e.g. 'name,ASC' == 'name')                               |          |
 
 * return
 
@@ -2036,7 +2049,7 @@ This adds a song to a playlist. setting check=1 will not add duplicates to the p
 
 This adds a song to a playlist. setting check=1 will not add duplicates to the playlist
 
-**NOTE** This method is depreciated and will be removed in **API7** (Use playlist_add)
+**NOTE** This method is deprecated (use `playlist_add`). It still works in API6.
 
 | Input    | Type    | Description                                                   | Optional |
 |----------|---------|---------------------------------------------------------------|---------:|
@@ -2117,14 +2130,15 @@ Previously name and type were mandatory while filter wasn't. this has been rever
 
 **NOTE** items and tracks must be sent together and be of equal length
 
-| Input    | Type   | Description                                                       | Optional |
-|----------|--------|-------------------------------------------------------------------|---------:|
-| 'filter' | string | UID of Playlist                                                   |       NO |
-| 'name'   | string | Playlist name                                                     |      YES |
-| 'type'   | string | `public`, `private` (Playlist type)                               |      YES |
-| 'owner'  | string | Change playlist owner to the user id (-1 = System playlist)       |      YES |
-| 'items'  | string | comma-separated song_id's (replaces existing items with a new id) |      YES |
-| 'tracks' | string | comma-separated playlisttrack numbers matched to 'items' in order |      YES |
+| Input    | Type    | Description                                                       | Optional |
+|----------|---------|-------------------------------------------------------------------|---------:|
+| 'filter' | string  | UID of Playlist                                                   |       NO |
+| 'name'   | string  | Playlist name                                                     |      YES |
+| 'type'   | string  | `public`, `private` (Playlist type)                               |      YES |
+| 'owner'  | string  | Change playlist owner to the user id (-1 = System playlist)       |      YES |
+| 'items'  | string  | comma-separated song_id's (replaces existing items with a new id) |      YES |
+| 'tracks' | string  | comma-separated playlisttrack numbers matched to 'items' in order |      YES |
+| 'sort'   | integer | `0`, `1` (if true sort the playlist by Artist, Album, Song)       |      YES |
 
 * return
 
@@ -2212,11 +2226,12 @@ This returns the md5 hash for the songs in a playlist
 This remove a song from a playlist.
 Previous versions required 'track' instead of 'song'.
 
-| Input    | Type    | Description                          | Optional |
-|----------|---------|--------------------------------------|---------:|
-| 'filter' | string  | UID of Playlist                      |       NO |
-| 'song'   | string  | UID of song to remove from playlist  |      YES |
-| 'track'  | integer | Track number to remove from playlist |      YES |
+| Input    | Type    | Description                                            | Optional |
+|----------|---------|--------------------------------------------------------|---------:|
+| 'filter' | string  | UID of Playlist                                        |       NO |
+| 'song'   | string  | UID of song to remove from playlist                    |      YES |
+| 'track'  | integer | Track number to remove from playlist                   |      YES |
+| 'clear'  | boolean | `0`, `1` (if true remove every item from the playlist) |      YES |
 
 * return
 
@@ -2292,16 +2307,19 @@ Get the podcast from it's id.
 
 Get information about podcasts
 
-| Input     | Type    | Description                                                                   | Optional |
-|-----------|---------|-------------------------------------------------------------------------------|---------:|
-| 'filter'  | string  | Value is Alpha Match for returned results, may be more than one letter/number |      YES |
-| 'include' | string  | `episodes` (include podcast_episodes in the response)                         |      YES |
-| 'offset'  | integer | Return results starting from this index position                              |      YES |
-| 'limit'   | integer | Maximum number of results to return                                           |      YES |
-| 'cond'    | string  | Apply additional filters to the browse using `;` separated comma string pairs |      YES |
-|           |         | (e.g. 'filter1,value1;filter2,value2')                                        |          |
-| 'sort'    | string  | Sort name or comma-separated key pair. (e.g. 'name,order')                    |      YES |
-|           |         | Default order 'ASC' (e.g. 'name,ASC' == 'name')                               |          |
+| Input     | Type       | Description                                                                                        | Optional |
+|-----------|------------|----------------------------------------------------------------------------------------------------|---------:|
+| 'filter'  | string     | Value is Alpha Match for returned results, may be more than one letter/number                      |      YES |
+| 'exact'   | boolean    | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)                                    |      YES |
+| 'add'     | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date    |      YES |
+| 'update'  | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
+| 'include' | string     | `episodes` (include podcast_episodes in the response)                                              |      YES |
+| 'offset'  | integer    | Return results starting from this index position                                                   |      YES |
+| 'limit'   | integer    | Maximum number of results to return                                                                |      YES |
+| 'cond'    | string     | Apply additional filters to the browse using `;` separated comma string pairs                      |      YES |
+|           |            | (e.g. 'filter1,value1;filter2,value2')                                                             |          |
+| 'sort'    | string     | Sort name or comma-separated key pair. (e.g. 'name,order')                                         |      YES |
+|           |            | Default order 'ASC' (e.g. 'name,ASC' == 'name')                                                    |          |
 
 * return
 
@@ -2496,7 +2514,7 @@ Add a new preference to your server
 
 | Input         | Type    | Description                                                            | Optional |
 |---------------|---------|------------------------------------------------------------------------|---------:|
-| 'filter'      | string  | Preference name e.g ('notify_email', 'ajax_load')                      |       NO |
+| 'filter'      | string  | Preference name e.g ('my_preference')                                  |       NO |
 | 'type'        | string  | `boolean`, `integer`, `string`, `special`                              |       NO |
 | 'default'     | mixed   | string or integer default value                                        |       NO |
 | 'category'    | string  | `interface`, `internal`, `options`, `playlist`, `plugins`, `streaming` |       NO |
@@ -2526,9 +2544,9 @@ Delete a non-system preference by name
 
 **ACCESS REQUIRED:** 100 (Admin)
 
-| Input    | Type   | Description                                       | Optional |
-|----------|--------|---------------------------------------------------|---------:|
-| 'filter' | string | Preference name e.g ('notify_email', 'ajax_load') |       NO |
+| Input    | Type   | Description                           | Optional |
+|----------|--------|---------------------------------------|---------:|
+| 'filter' | string | Preference name e.g ('my_preference') |       NO |
 
 * return
 
@@ -2552,7 +2570,7 @@ Edit a preference value and apply to all users if allowed
 
 | Input     | Type    | Description                                                                             | Optional |
 |-----------|---------|-----------------------------------------------------------------------------------------|---------:|
-| 'filter'  | string  | Preference name e.g ('notify_email', 'ajax_load')                                       |       NO |
+| 'filter'  | string  | Preference name e.g ('notify_email', 'play_type')                                       |       NO |
 | 'value'   | mixed   | (string/integer) Preference value                                                       |       NO |
 | 'all'     | boolean | `0`, `1` apply to all users **ACCESS REQUIRED:** 100 (Admin)                            |      YES |
 | 'default' | boolean | `0`, `1` set as system default (New and public users)  **ACCESS REQUIRED:** 100 (Admin) |      YES |
@@ -2577,12 +2595,13 @@ Edit a preference value and apply to all users if allowed
 
 This rates a library item
 
-| Input    | Type    | Description                                           | Optional |
-|----------|---------|-------------------------------------------------------|---------:|
-| 'type'   | string  | `song`, `album`, `artist`, `playlist`, `podcast`      |       NO |
-|          |         | `podcast_episode`, `video`, `tvshow`, `tvshow_season` |          |
-| 'id'     | string  | library item id                                       |       NO |
-| 'rating' | integer | rating between 0-5                                    |       NO |
+| Input    | Type    | Description                                      | Optional |
+|----------|---------|--------------------------------------------------|---------:|
+| 'type'   | string  | `song`, `album`, `artist`, `playlist`, `podcast` |       NO |
+|          |         | `podcast_episode`, `video`, `live_stream`        |          |
+| 'id'     | string  | library item id                                  |       NO |
+| 'filter' | string  | Alias of `id`                                    |      YES |
+| 'rating' | integer | rating between 0-5                               |       NO |
 
 * return
 
@@ -2608,7 +2627,7 @@ If you don't supply a user id (optional) then just fall back to you.
 
 **ACCESS REQUIRED:** 100 (Admin) permission to change another user's play history
 
-**NOTE** `filter` is available in Ampache 7.9.0 and higher. `id` will be deprecated and removed in a future release.
+**NOTE** `filter` is available in Ampache 7.9.0 and higher. `id` keeps working.
 
 | Input    | Type    | Description                    | Optional |
 |----------|---------|--------------------------------|---------:|
@@ -2727,11 +2746,13 @@ Each type is a grouping of object types so allow single search calls to be made
 
 | Input    | Type    | Description                                                                          | Optional |
 |----------|---------|--------------------------------------------------------------------------------------|---------:|
-| operator | string  | and, or (whether to match one rule or all)                                           |       NO |
+| operator | string  | and, or (whether to match one rule or all; default: and)                             |      YES |
 | rule_*   | array   | [`rule_1`, `rule_1_operator`, `rule_1_input`]                                        |       NO |
 | rule_*   | array   | [`rule_2`, `rule_2_operator`, `rule_2_input`], [etc]                                 |      YES |
 | type     | string  | `all`, `music`, `song_artist`, `album_artist`, `podcast`, `video` (`all` by default) |      YES |
 | random   | boolean | `0`, `1` (random order of results; default to 0)                                     |      YES |
+| 'offset' | integer | Return results starting from this index position                                     |      YES |
+| 'limit'  | integer | Maximum number of results to return                                                  |      YES |
 | 'offset' | integer | Return results starting from this index position                                     |      YES |
 | 'limit'  | integer | Maximum number of results to return                                                  |      YES |
 
@@ -2781,11 +2802,11 @@ Print a list of valid search rules for your search type
 <root><error></root>
 ```
 
-Artist [Example](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/json-responses/search_rules%20\(artist\).xml)
+Artist [Example](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/json-responses/search_rules%20\(artist\).json)
 
-Album [Example](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/json-responses/search_rules%20\(album\).xml)
+Album [Example](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/json-responses/search_rules%20\(album\).json)
 
-Song [Example](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/json-responses/search_rules%20\(song\).xml)
+Song [Example](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/json-responses/search_rules%20\(song\).json)
 
 ### search_songs
 
@@ -2818,16 +2839,18 @@ This searches the songs and returns... songs
 
 This searches the shares and returns... shares
 
-| Input    | Type    | Description                                                                   | Optional |
-|----------|---------|-------------------------------------------------------------------------------|---------:|
-| 'filter' | string  | Filter results to match this string                                           |      YES |
-| 'exact'  | boolean | `0`, `1` boolean to match the exact filter string                             |      YES |
-| 'offset' | integer | Return results starting from this index position                              |      YES |
-| 'limit'  | integer | Maximum number of results to return                                           |      YES |
-| 'cond'   | string  | Apply additional filters to the browse using `;` separated comma string pairs |      YES |
-|          |         | (e.g. 'filter1,value1;filter2,value2')                                        |          |
-| 'sort'   | string  | Sort name or comma-separated key pair. (e.g. 'name,order')                    |      YES |
-|          |         | Default order 'ASC' (e.g. 'name,ASC' == 'name')                               |          |
+| Input    | Type       | Description                                                                                        | Optional |
+|----------|------------|----------------------------------------------------------------------------------------------------|---------:|
+| 'filter' | string     | Filter results to match this string                                                                |      YES |
+| 'exact'  | boolean    | `0`, `1` boolean to match the exact filter string                                                  |      YES |
+| 'add'    | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date    |      YES |
+| 'update' | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
+| 'offset' | integer    | Return results starting from this index position                                                   |      YES |
+| 'limit'  | integer    | Maximum number of results to return                                                                |      YES |
+| 'cond'   | string     | Apply additional filters to the browse using `;` separated comma string pairs                      |      YES |
+|          |            | (e.g. 'filter1,value1;filter2,value2')                                                             |          |
+| 'sort'   | string     | Sort name or comma-separated key pair. (e.g. 'name,order')                                         |      YES |
+|          |            | Default order 'ASC' (e.g. 'name,ASC' == 'name')                                                    |          |
 
 * return
 
@@ -2876,12 +2899,12 @@ Return shares by UID
 Create a public url that can be used by anyone to stream media.
 Takes the file id with optional description and expires parameters.
 
-| Input         | Type    | Description                                   | Optional |
-|---------------|---------|-----------------------------------------------|---------:|
-| 'filter'      | string  | UID of object you are sharing                 |       NO |
-| 'type'        | string  | object_type                                   |       NO |
-| 'description' | string  | description (will be filled for you if empty) |      YES |
-| 'expires'     | integer | days to keep active                           |      YES |
+| Input         | Type    | Description                                                                  | Optional |
+|---------------|---------|------------------------------------------------------------------------------|---------:|
+| 'filter'      | string  | UID of object you are sharing                                                |       NO |
+| 'type'        | string  | `song`, `album`, `artist`, `playlist`, `podcast`, `podcast_episode`, `video` |       NO |
+| 'description' | string  | description (will be filled for you if empty)                                |      YES |
+| 'expires'     | integer | days to keep active                                                          |      YES |
 
 * return
 
@@ -2957,18 +2980,17 @@ Takes the share id to update with optional description and expires parameters.
 
 This returns smartlists based on the specified filter
 
-| Input         | Type       | Description                                                                                        | Optional |
-|---------------|------------|----------------------------------------------------------------------------------------------------|---------:|
-| 'filter'      | string     | Filter results to match this string                                                                |      YES |
-| 'exact'       | boolean    | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)                                    |      YES |
-| 'add'         | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date    |      YES |
-| 'update'      | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
-| 'offset'      | integer    | Return results starting from this index position                                                   |      YES |
-| 'limit'       | integer    | Maximum number of results to return                                                                |      YES |
-| 'cond'        | string     | Apply additional filters to the browse using `;` separated comma string pairs                      |      YES |
-|               |            | (e.g. 'filter1,value1;filter2,value2')                                                             |          |
-| 'sort'        | string     | Sort name or comma-separated key pair. (e.g. 'name,order')                                         |      YES |
-|               |            | Default order 'ASC' (e.g. 'name,ASC' == 'name')                                                    |          |
+| Input     | Type    | Description                                                                   | Optional |
+|-----------|---------|-------------------------------------------------------------------------------|---------:|
+| 'filter'  | string  | Filter results to match this string                                           |      YES |
+| 'exact'   | boolean | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)               |      YES |
+| 'include' | string  | `0`, `1`, `songs` (include smartlist items)                                   |      YES |
+| 'offset'  | integer | Return results starting from this index position                              |      YES |
+| 'limit'   | integer | Maximum number of results to return                                           |      YES |
+| 'cond'    | string  | Apply additional filters to the browse using `;` separated comma string pairs |      YES |
+|           |         | (e.g. 'filter1,value1;filter2,value2')                                        |          |
+| 'sort'    | string  | Sort name or comma-separated key pair. (e.g. 'name,order')                    |      YES |
+|           |         | Default order 'ASC' (e.g. 'name,ASC' == 'name')                               |          |
 
 * return
 
@@ -3016,12 +3038,12 @@ This returns a single smartlist
 
 This returns the songs for a smartlist
 
-| Input    | Type    | Description                                       | Optional |
-|----------|---------|---------------------------------------------------|---------:|
-| 'filter' | string  | UID of smartlist, returns song XML                |       NO |
-| 'random' | integer | `0`, `1` (if true get random songs using limit)   |      YES |
-| 'offset' | integer | Return results starting from this index position  |      YES |
-| 'limit'  | integer | Maximum number of results to return               |      YES |
+| Input    | Type    | Description                                      | Optional |
+|----------|---------|--------------------------------------------------|---------:|
+| 'filter' | string  | UID of smartlist, returns song XML               |       NO |
+| 'random' | integer | `0`, `1` (if true get random songs using limit)  |      YES |
+| 'offset' | integer | Return results starting from this index position |      YES |
+| 'limit'  | integer | Maximum number of results to return              |      YES |
 
 * return
 
@@ -3179,14 +3201,18 @@ Get some items based on some simple search types and filters. (Random by default
 This method **HAD** partial backwards compatibility with older api versions but it has now been removed
 Pass -1 limit to get all results. (0 will fall back to the `popular_threshold` value)
 
-| Input      | Type    | Description                                                                  | Optional |
-|------------|---------|------------------------------------------------------------------------------|---------:|
-| 'type'     | string  | `song`, `album`, `artist`, `video`, `playlist`, `podcast`, `podcast_episode` |       NO |
-| 'filter'   | string  | `newest`, `highest`, `frequent`, `recent`, `forgotten`, `flagged`, `random`  |      YES |
-| 'user_id'  | integer |                                                                              |      YES |
-| 'username' | string  |                                                                              |      YES |
-| 'offset'   | integer | Return results starting from this index position                             |      YES |
-| 'limit'    | integer | Maximum number of results (Use `popular_threshold` when missing; default 10) |      YES |
+| Input      | Type    | Description                                                                                     | Optional |
+|------------|---------|-------------------------------------------------------------------------------------------------|---------:|
+| 'type'     | string  | `song`, `album`, `artist`, `video`, `playlist`, `podcast`, `podcast_episode`                    |       NO |
+| 'filter'   | string  | `newest`, `highest`, `frequent`, `recent`, `forgotten`, `flagged`, `random` (default: `random`) |      YES |
+| 'user_id'  | integer | Show the stats of another user (ignored when `username` is also sent)                           |      YES |
+| 'username' | string  | Show the stats of another user (that user must allow recent activity to be shared)              |      YES |
+| 'offset'   | integer | Return results starting from this index position                                                |      YES |
+| 'limit'    | integer | Maximum number of results (Use `popular_threshold` when missing; default 10)                    |      YES |
+| 'cond'     | string  | Apply additional filters to the browse using `;` separated comma string pairs                   |      YES |
+|            |         | (e.g. 'filter1,value1;filter2,value2')                                                          |          |
+| 'sort'     | string  | Sort name or comma-separated key pair. (e.g. 'name,order')                                      |      YES |
+|            |         | Default order 'ASC' (e.g. 'name,ASC' == 'name')                                                 |          |
 
 * return
 
@@ -3217,7 +3243,7 @@ Get your server preference by name
 
 | Input    | Type   | Description                                       | Optional |
 |----------|--------|---------------------------------------------------|---------:|
-| 'filter' | string | Preference name e.g ('notify_email', 'ajax_load') |       NO |
+| 'filter' | string | Preference name e.g ('notify_email', 'play_type') |       NO |
 
 * return
 
@@ -3287,19 +3313,19 @@ This follow/unfollow a user
 
 ### update_art
 
-Updates a single album, artist, song running the gather_art process
-Doesn't overwrite existing art by default.
+Updates the art of a single album or artist running the gather_art process
+Existing art is replaced unless you send `overwrite=0`.
 
 **ACCESS REQUIRED:** 75 (Catalog Manager)
 
-**NOTE** `filter` is available in Ampache 7.9.0 and higher. `id` will be deprecated and removed in a future release.
+**NOTE** `filter` is available in Ampache 7.9.0 and higher. `id` keeps working.
 
-| Input       | Type    | Description                    | Optional |
-|-------------|---------|--------------------------------|---------:|
-| 'id'        | string  | $object_id                     |       NO |
-| 'filter'    | string  | Alias of `id` (Ampache 7.9.0+) |      YES |
-| 'type'      | string  | `song`, `podcast`              |       NO |
-| 'overwrite' | boolean | `0`, `1`                       |      YES |
+| Input       | Type    | Description                                   | Optional |
+|-------------|---------|-----------------------------------------------|---------:|
+| 'id'        | string  | $object_id                                    |       NO |
+| 'filter'    | string  | Alias of `id` (Ampache 7.9.0+)                |      YES |
+| 'type'      | string  | `artist`, `album`                             |       NO |
+| 'overwrite' | boolean | `0`, `1` (`0` keeps existing art; default: 1) |      YES |
 
 * return
 
@@ -3325,7 +3351,7 @@ Make sure lastfm_API_key is set in your configuration file
 
 **ACCESS REQUIRED:** 75 (Catalog Manager)
 
-**NOTE** `filter` is available in Ampache 7.9.0 and higher. `id` will be deprecated and removed in a future release.
+**NOTE** `filter` is available in Ampache 7.9.0 and higher. `id` keeps working.
 
 | Input    | Type   | Description                    | Optional |
 |----------|--------|--------------------------------|---------:|
@@ -3352,7 +3378,7 @@ Make sure lastfm_API_key is set in your configuration file
 
 Update a single album, artist, song from the tag data
 
-**NOTE** `filter` is available in Ampache 7.9.0 and higher. `id` will be deprecated and removed in a future release.
+**NOTE** `filter` is available in Ampache 7.9.0 and higher. `id` keeps working.
 
 | Input    | Type   | Description                     | Optional |
 |----------|--------|---------------------------------|---------:|
@@ -3522,7 +3548,7 @@ Update an existing user.
 
 **ACCESS REQUIRED:** 100 (Admin)
 
-**NOTE** This function has been renamed from user_update to match other edit functions
+**NOTE** This function has been renamed from user_update to match other edit functions. `user_update` is still accepted and takes the same parameters.
 
 | Input               | Type    | Description                              | Optional |
 |---------------------|---------|------------------------------------------|---------:|
@@ -3563,19 +3589,17 @@ This returns playlists based on the specified filter for your user
 
 **NOTE** This method does not include smartlists
 
-| Input     | Type       | Description                                                                                        | Optional |
-|-----------|------------|----------------------------------------------------------------------------------------------------|---------:|
-| 'filter'  | string     | Filter results to match this string                                                                |      YES |
-| 'exact'   | boolean    | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)                                    |      YES |
-| 'include' | string     | `0`, `1` (include playlist items)                                                                  |      YES |
-| 'add'     | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date    |      YES |
-| 'update'  | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
-| 'offset'  | integer    | Return results starting from this index position                                                   |      YES |
-| 'limit'   | integer    | Maximum number of results to return                                                                |      YES |
-| 'cond'    | string     | Apply additional filters to the browse using `;` separated comma string pairs                      |      YES |
-|           |            | (e.g. 'filter1,value1;filter2,value2')                                                             |          |
-| 'sort'    | string     | Sort name or comma-separated key pair. (e.g. 'name,order')                                         |      YES |
-|           |            | Default order 'ASC' (e.g. 'name,ASC' == 'name')                                                    |          |
+| Input     | Type    | Description                                                                   | Optional |
+|-----------|---------|-------------------------------------------------------------------------------|---------:|
+| 'filter'  | string  | Filter results to match this string                                           |      YES |
+| 'exact'   | boolean | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)               |      YES |
+| 'include' | string  | `0`, `1` (include playlist items)                                             |      YES |
+| 'offset'  | integer | Return results starting from this index position                              |      YES |
+| 'limit'   | integer | Maximum number of results to return                                           |      YES |
+| 'cond'    | string  | Apply additional filters to the browse using `;` separated comma string pairs |      YES |
+|           |         | (e.g. 'filter1,value1;filter2,value2')                                        |          |
+| 'sort'    | string  | Sort name or comma-separated key pair. (e.g. 'name,order')                    |      YES |
+|           |         | Default order 'ASC' (e.g. 'name,ASC' == 'name')                               |          |
 
 * return
 
@@ -3600,7 +3624,7 @@ Get your user preference by name
 
 | Input    | Type   | Description                                       | Optional |
 |----------|--------|---------------------------------------------------|---------:|
-| 'filter' | string | Preference name e.g ('notify_email', 'ajax_load') |       NO |
+| 'filter' | string | Preference name e.g ('notify_email', 'play_type') |       NO |
 
 * return
 
@@ -3624,19 +3648,17 @@ This returns smartlists based on the specified filter for your user
 
 **NOTE** This method does not include playlists
 
-| Input     | Type       | Description                                                                                        | Optional |
-|-----------|------------|----------------------------------------------------------------------------------------------------|---------:|
-| 'filter'  | string     | Filter results to match this string                                                                |      YES |
-| 'exact'   | boolean    | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)                                    |      YES |
-| 'include' | string     | `0`, `1` (include playlist items)                                                                  |      YES |
-| 'add'     | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date    |      YES |
-| 'update'  | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
-| 'offset'  | integer    | Return results starting from this index position                                                   |      YES |
-| 'limit'   | integer    | Maximum number of results to return                                                                |      YES |
-| 'cond'    | string     | Apply additional filters to the browse using `;` separated comma string pairs                      |      YES |
-|           |            | (e.g. 'filter1,value1;filter2,value2')                                                             |          |
-| 'sort'    | string     | Sort name or comma-separated key pair. (e.g. 'name,order')                                         |      YES |
-|           |            | Default order 'ASC' (e.g. 'name,ASC' == 'name')                                                    |          |
+| Input     | Type    | Description                                                                   | Optional |
+|-----------|---------|-------------------------------------------------------------------------------|---------:|
+| 'filter'  | string  | Filter results to match this string                                           |      YES |
+| 'exact'   | boolean | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)               |      YES |
+| 'include' | string  | `0`, `1` (include playlist items)                                             |      YES |
+| 'offset'  | integer | Return results starting from this index position                              |      YES |
+| 'limit'   | integer | Maximum number of results to return                                           |      YES |
+| 'cond'    | string  | Apply additional filters to the browse using `;` separated comma string pairs |      YES |
+|           |         | (e.g. 'filter1,value1;filter2,value2')                                        |          |
+| 'sort'    | string  | Sort name or comma-separated key pair. (e.g. 'name,order')                    |      YES |
+|           |         | Default order 'ASC' (e.g. 'name,ASC' == 'name')                               |          |
 
 * return
 
@@ -3659,12 +3681,16 @@ This returns smartlists based on the specified filter for your user
 
 This returns video objects!
 
-| Input    | Type    | Description                                                     | Optional |
-|----------|---------|-----------------------------------------------------------------|---------:|
-| 'filter' | string  | Filter results to match this string                             |      YES |
-| 'exact'  | boolean | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`) |      YES |
-| 'offset' | integer | Return results starting from this index position                |      YES |
-| 'limit'  | integer | Maximum number of results to return                             |      YES |
+| Input    | Type    | Description                                                                   | Optional |
+|----------|---------|-------------------------------------------------------------------------------|---------:|
+| 'filter' | string  | Filter results to match this string                                           |      YES |
+| 'exact'  | boolean | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)               |      YES |
+| 'offset' | integer | Return results starting from this index position                              |      YES |
+| 'limit'  | integer | Maximum number of results to return                                           |      YES |
+| 'cond'   | string  | Apply additional filters to the browse using `;` separated comma string pairs |      YES |
+|          |         | (e.g. 'filter1,value1;filter2,value2')                                        |          |
+| 'sort'   | string  | Sort name or comma-separated key pair. (e.g. 'name,order')                    |      YES |
+|          |         | Default order 'ASC' (e.g. 'name,ASC' == 'name')                               |          |
 
 * return
 
@@ -3718,37 +3744,38 @@ Downloads a given media file. set format=raw to download the full file
 
 **NOTE** search and playlist will only download a random object from the list
 
-**NOTE** `filter` is available in Ampache 7.9.0 and higher. `id` will be deprecated and removed in a future release.
+**NOTE** `filter` is available in Ampache 7.9.0 and higher. `id` keeps working.
 
 | Input     | Type    | Description                                                                    | Optional |
 |-----------|---------|--------------------------------------------------------------------------------|---------:|
 | 'id'      | string  | $object_id                                                                     |       NO |
 | 'filter'  | string  | Alias of `id` (Ampache 7.9.0+)                                                 |      YES |
 | 'type'    | string  | `song`, `podcast_episode`, `search`, `playlist`                                |       NO |
-| 'bitrate' | integer | max bitrate for transcoding in bytes (e.g 192000=192Kb)                        |      YES |
+| 'bitrate' | integer | max bitrate for transcoding in bits per second (e.g 192000=192Kbps)            |      YES |
 | 'format'  | string  | `mp3`, `ogg`, `raw`, etc (raw returns the original format)                     |      YES |
 | 'stats'   | boolean | `0`, `1`, if false disable stat recording when playing the object (default: 1) |      YES |
 
-* return file (HTTP 200 OK)
-* throws (HTTP 400 Bad Request)
-* throws (HTTP 404 Not Found)
+* return redirect (HTTP 302) to the file's `/play/` url
+* throws error for a missing `id`/`type` or an object that is not found (HTTP status 400 for a missing parameter and 404 for an object that is not found)
 
 ### get_art
 
 Get an art image.
 
-**NOTE** `filter` is available in Ampache 7.9.0 and higher. `id` will be deprecated and removed in a future release.
+**NOTE** `filter` is available in Ampache 7.9.0 and higher. `id` keeps working.
 
-| Input    | Type   | Description                                                | Optional |
-|----------|--------|------------------------------------------------------------|---------:|
-| 'id'     | string | $object_id                                                 |       NO |
-| 'filter' | string | Alias of `id` (Ampache 7.9.0+)                             |      YES |
-| 'type'   | string | `song`, `artist`, `album`, `playlist`, `search`, `podcast` |       NO |
-| 'size'   | string | width x height ('640x480')                                 |      YES |
+| Input      | Type    | Description                                                                                                      | Optional |
+|------------|---------|------------------------------------------------------------------------------------------------------------------|---------:|
+| 'id'       | string  | $object_id                                                                                                       |       NO |
+| 'filter'   | string  | Alias of `id` (Ampache 7.9.0+)                                                                                   |      YES |
+| 'type'     | string  | `song`, `artist`, `album`, `label`, `live_stream`, `playlist`, `search`, `smartlist`, `podcast`, `user`, `video` |       NO |
+| 'fallback' | integer | `0`, `1` if true return the default art when there is none                                                       |      YES |
+| 'size'     | string  | width x height ('640x480') or `original` (default)                                                               |      YES |
 
 * return image (HTTP 200 OK)
-* throws (HTTP 400 Bad Request)
-* throws (HTTP 404 Not Found)
+* throws (HTTP 404 Not Found) when there is no art
+* throws error (HTTP 400) for a missing `id`/`type`, and (HTTP 200, error in the body) for an invalid `type` or a disabled feature
+* `video`, `label` and `podcast` are only served when that feature is enabled on the server
 
 **NOTE** Art was called using thumb parameters which do not make size obvious.Here is a conversion table to convert any links you have created previously
 
@@ -3780,22 +3807,21 @@ Streams a given media file. Takes the file id in parameter with optional max bit
 
 **NOTE** search and playlist will only stream a random object from the list
 
-**NOTE** `filter` is available in Ampache 7.9.0 and higher. `id` will be deprecated and removed in a future release.
+**NOTE** `filter` is available in Ampache 7.9.0 and higher. `id` keeps working.
 
-| Input     | Type    | Description                                                                    | Optional |
-|-----------|---------|--------------------------------------------------------------------------------|---------:|
-| 'id'      | string  | $object_id                                                                     |       NO |
-| 'filter'  | string  | Alias of `id` (Ampache 7.9.0+)                                                 |      YES |
-| 'type'    | string  | `song`, `podcast_episode`, `search`, `playlist`                                |       NO |
-| 'bitrate' | integer | max bitrate for transcoding in bytes (e.g 192000=192Kb)                        |      YES |
-| 'format'  | string  | `mp3`, `ogg`, `raw`, etc (raw returns the original format)                     |      YES |
-| 'offset'  | integer | Return results starting from this index position                               |      YES |
-| 'length'  | boolean | `0`, `1`                                                                       |      YES |
-| 'stats'   | boolean | `0`, `1`, if false disable stat recording when playing the object (default: 1) |      YES |
+| Input     | Type    | Description                                                                       | Optional |
+|-----------|---------|-----------------------------------------------------------------------------------|---------:|
+| 'id'      | string  | $object_id                                                                        |       NO |
+| 'filter'  | string  | Alias of `id` (Ampache 7.9.0+)                                                    |      YES |
+| 'type'    | string  | `song`, `podcast_episode`, `search`, `playlist`                                   |       NO |
+| 'bitrate' | integer | max bitrate for transcoding in bits per second (e.g 192000=192Kbps)               |      YES |
+| 'format'  | string  | `mp3`, `ogg`, `raw`, etc (raw returns the original format)                        |      YES |
+| 'offset'  | integer | Time offset in seconds to start playing from                                      |      YES |
+| 'length'  | boolean | `0`, `1` ask for an estimated Content-Length (unreliable unless transcode cached) |      YES |
+| 'stats'   | boolean | `0`, `1`, if false disable stat recording when playing the object (default: 1)    |      YES |
 
-* return file (HTTP 200 OK)
-* throws (HTTP 400 Bad Request)
-* throws (HTTP 404 Not Found)
+* return redirect (HTTP 302) to the file's `/play/` url
+* throws error for a missing `id`/`type` or an object that is not found (HTTP status 400 for a missing parameter and 404 for an object that is not found)
 
 ## Control Methods
 
@@ -3803,16 +3829,17 @@ Streams a given media file. Takes the file id in parameter with optional max bit
 
 This is for controlling localplay
 
-**NOTE** `filter` is available in Ampache 7.9.0 and higher. `oid` will be deprecated and removed in a future release.
+**NOTE** `filter` is available in Ampache 7.9.0 and higher. `oid` keeps working.
 
-| Input     | Type    | Description                                                                             | Optional |
-|-----------|---------|-----------------------------------------------------------------------------------------|---------:|
-| 'command' | string  | `next`, `prev`, `stop`, `play`, `pause`, `add`, `volume_up`                             |       NO |
-|           |         | `volume_down`, `volume_mute`, `delete_all`, `skip`, `status`                            |          |
-| 'oid'     | string  | $object_id                                                                              |      YES |
-| 'filter'  | string  | Alias of `oid` (Ampache 7.9.0+)                                                         |      YES |
-| 'type'    | string  | `song`, `video`, `podcast_episode`, `channel`, `broadcast`, `democratic`, `live_stream` |      YES |
-| 'clear'   | boolean | `0`, `1` (Clear the current playlist before adding)                                     |      YES |
+| Input     | Type    | Description                                                                  | Optional |
+|-----------|---------|------------------------------------------------------------------------------|---------:|
+| 'command' | string  | `next`, `prev`, `stop`, `play`, `pause`, `add`, `volume_up`                  |       NO |
+|           |         | `volume_down`, `volume_mute`, `delete_all`, `skip`, `status`                 |          |
+| 'oid'     | string  | $object_id                                                                   |      YES |
+| 'filter'  | string  | Alias of `oid` (Ampache 7.9.0+)                                              |      YES |
+| 'type'    | string  | `song`, `video`, `podcast_episode`, `broadcast`, `democratic`, `live_stream` |      YES |
+| 'clear'   | boolean | `0`, `1` (Clear the current playlist before adding)                          |      YES |
+| 'track'   | integer | track number to skip to (`skip` command; starts at 1)                        |      YES |
 
 * return
 
@@ -3846,10 +3873,10 @@ This is for controlling democratic play (Songs only)
   * playlist: Return an array of song items with an additional \<vote>[VOTE COUNT]\</vote> element
   * play: Returns the URL for playing democratic play
 
-| Input    | Type   | Description                          | Optional |
-|----------|--------|--------------------------------------|---------:|
-| 'oid'    | string | UID of Song object                   |       NO |
-| 'method' | string | `vote`, `devote`, `playlist`, `play` |       NO |
+| Input    | Type   | Description                           | Optional |
+|----------|--------|---------------------------------------|---------:|
+| 'oid'    | string | UID of Song object (`vote`, `devote`) |      YES |
+| 'method' | string | `vote`, `devote`, `playlist`, `play`  |       NO |
 
 * return
 
@@ -3858,6 +3885,9 @@ This is for controlling democratic play (Songs only)
     <url>|<method><result>|<song>
 </root>
 ```
+
+* `vote` and `devote` answer `method` and `result` (`true`), `playlist` answers a `song` list and `play` answers the `url`
+* `vote` and `devote` throw a not found error when the `oid` is not a song
 
 * throws
 
@@ -3870,3 +3900,18 @@ This is for controlling democratic play (Songs only)
 [Example](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/xml-responses/democratic%20\(vote\).xml)
 
 [Example](https://raw.githubusercontent.com/ampache/python3-ampache/api6/docs/xml-responses/democratic%20\(playlist\).xml)
+
+### localplay_songs
+
+Get the list of songs in your localplay instance. Requires localplay access (the `localplay_level` setting).
+
+| Input  | Type   | Description  | Optional |
+|--------|--------|--------------|---------:|
+| 'auth' | string | (Session ID) |       NO |
+
+* return a `localplay_songs` element for each song in the localplay playlist (an empty `<root>` if there are none)
+* each song entry always has `id` and `track` (`track` is the number to use with `skip`); the other fields depend on the configured Localplay controller
+  * mpd, vlc, httpq: `id`, `track`, `name`, `link`, `raw`, plus `oid` when the entry is an Ampache song and `vlid` (vlc only)
+  * xbmc: `id`, `track`, `link`, `name`, `oid` (only for Ampache songs)
+  * upnp: `id`, `track`, `name`, `link`
+* throws error if the localplay controller cannot be reached (`No localplay controller is configured` is only reported by Ampache8) or the user lacks access

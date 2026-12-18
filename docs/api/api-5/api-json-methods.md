@@ -17,6 +17,10 @@ Binary methods will also return:
 * HTTP 400 responses for a bad or incomplete request
 * HTTP 404 responses where the requests data was not found
 
+A search that finds nothing is not an error. List methods return the usual wrapper with an empty list (e.g. `{"song": []}`) and a single item that does not exist returns error 4704 (Not Found).
+
+Errors are described on the [Errors](api-errors.md) page.
+
 ## Auth Methods
 
 Auth methods are used for authenticating or checking the status of your session in an Ampache server
@@ -25,12 +29,16 @@ Auth methods are used for authenticating or checking the status of your session 
 
 This is the function that handles verifying a new handshake Takes a timestamp, auth key, and username.
 
-| Input       | Type    | Description                                                                                        | Optional |
-|-------------|---------|----------------------------------------------------------------------------------------------------|---------:|
-| 'auth'      | string  | $passphrase (Timestamp . Password SHA hash) OR (API Key)                                           |       NO |
-| 'user'      | string  | $username (Required if login/password authentication)                                              |      YES |
-| 'timestamp' | integer | UNIXTIME() The timestamp used in seed of password hash (Required if login/password authentication) |      YES |
-| 'version'   | string  | $version (API Version that the application understands)                                            |      YES |
+| Input           | Type    | Description                                                                                        | Optional |
+|-----------------|---------|----------------------------------------------------------------------------------------------------|---------:|
+| 'auth'          | string  | $passphrase (Timestamp . Password SHA hash) OR (API Key)                                           |       NO |
+| 'user'          | string  | $username (Required if login/password authentication)                                              |      YES |
+| 'timestamp'     | integer | UNIXTIME() The timestamp used in seed of password hash (Required if login/password authentication) |      YES |
+| 'version'       | string  | $version (API Version that the application understands)                                            |      YES |
+| 'client'        | string  | Agent string stored with the new session (default: the HTTP user agent)                            |      YES |
+| 'geo_latitude'  | float   | Latitude of the client, stored with the session                                                    |      YES |
+| 'geo_longitude' | float   | Longitude of the client, stored with the session                                                   |      YES |
+| 'geo_name'      | string  | Location name of the client, stored with the session                                               |      YES |
 
 * return object
 
@@ -46,6 +54,8 @@ This is the function that handles verifying a new handshake Takes a timestamp, a
 "artists": 0,
 "genres": 0,
 "playlists": 0,
+"searches": 0,
+"playlists_searches": 0,
 "users": 0,
 "catalogs": 0,
 "videos": 0,
@@ -56,6 +66,8 @@ This is the function that handles verifying a new handshake Takes a timestamp, a
 "live_streams": 0,
 "labels": 0
 ```
+
+`playlists` is the number of playlists, `searches` the number of smartlists and `playlists_searches` the two combined (only playlists when `hide_search` is enabled).
 
 * throws object
 
@@ -91,6 +103,8 @@ This can be called without being authenticated, it is useful for determining if 
 "artists": 0,
 "genres": 0,
 "playlists": 0,
+"searches": 0,
+"playlists_searches": 0,
 "users": 0,
 "catalogs": 0,
 "videos": 0,
@@ -182,6 +196,11 @@ Get your server preferences
 
 Get ids and usernames for your site
 
+| Input    | Type    | Description                                      | Optional |
+|----------|---------|--------------------------------------------------|---------:|
+| 'offset' | integer | Return results starting from this index position |      YES |
+| 'limit'  | integer | Maximum number of results to return              |      YES |
+
 * return array
 
 ```JSON
@@ -218,6 +237,11 @@ Get your user preferences
 
 Get information about bookmarked media this user is allowed to manage.
 
+| Input    | Type    | Description                                      | Optional |
+|----------|---------|--------------------------------------------------|---------:|
+| 'offset' | integer | Return results starting from this index position |      YES |
+| 'limit'  | integer | Maximum number of results to return              |      YES |
+
 * return array
 
 ```JSON
@@ -240,16 +264,17 @@ Data methods require additional information and parameters to return information
 
 This takes a collection of inputs and returns ID + name for the object type
 
-| Input         | Type       | Description                                                                                        | Optional |
-|---------------|------------|----------------------------------------------------------------------------------------------------|---------:|
-| 'type'        | string     | `song`, `album`, `artist`, `album_artist`, `playlist`, `podcast`, `podcast_episode`, `live_stream` |       NO |
-| 'filter'      | string     | Value is Alpha Match for returned results, may be more than one letter/number                      |      YES |
-| 'add'         | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date    |      YES |
-| 'update'      | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
-| 'include'     | boolean    | `0`, `1` (include songs in a playlist or episodes in a podcast)                                    |      YES |
-| 'offset'      | integer    | Return results starting from this index position                                                   |      YES |
-| 'limit'       | integer    | Maximum number of results to return                                                                |      YES |
-| 'hide_search' | integer    | `0`, `1` (if true do not include searches/smartlists in the result)                                |      YES |
+| Input         | Type       | Description                                                                                                          | Optional |
+|---------------|------------|----------------------------------------------------------------------------------------------------------------------|---------:|
+| 'type'        | string     | `song`, `album`, `artist`, `album_artist`, `playlist`, `podcast`, `podcast_episode`, `share`, `video`, `live_stream` |       NO |
+| 'filter'      | string     | Value is Alpha Match for returned results, may be more than one letter/number                                        |      YES |
+| 'exact'       | boolean    | `0`, `1` (if true filter is exact `=` rather than alpha match)                                                       |      YES |
+| 'add'         | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date                      |      YES |
+| 'update'      | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date                   |      YES |
+| 'include'     | boolean    | `0`, `1` (include songs in a playlist or episodes in a podcast)                                                      |      YES |
+| 'offset'      | integer    | Return results starting from this index position                                                                     |      YES |
+| 'limit'       | integer    | Maximum number of results to return                                                                                  |      YES |
+| 'hide_search' | integer    | `0`, `1` (if true do not include searches/smartlists in the result)                                                  |      YES |
 
 * return array
 
@@ -294,15 +319,15 @@ Just add 1 to the rule value to create a new group of rules.
 * Optional (Metadata searches **only**)
   * rule_1_subtype
 
-| Input    | Type    | Description                                                                                            | Optional |
-|----------|---------|--------------------------------------------------------------------------------------------------------|---------:|
-| operator | string  | and, or (whether to match one rule or all)                                                             |       NO |
-| rule_*   | array   | [`rule_1`, `rule_1_operator`, `rule_1_input`]                                                          |       NO |
-| rule_*   | array   | [`rule_2`, `rule_2_operator`, `rule_2_input`], [etc]                                                   |      YES |
-| type     | string  | `song`, `album`, `artist`, `label`, `playlist`, `podcast`, `podcast_episode`, `genre`, `user`, `video` |       NO |
-| random   | boolean | `0`, `1` (random order of results; default to 0)                                                       |      YES |
-| 'offset' | integer | Return results starting from this index position                                                       |      YES |
-| 'limit'  | integer | Maximum number of results to return                                                                    |      YES |
+| Input    | Type    | Description                                                                                                                                            | Optional |
+|----------|---------|--------------------------------------------------------------------------------------------------------------------------------------------------------|---------:|
+| operator | string  | and, or (whether to match one rule or all; default `and`)                                                                                              |      YES |
+| rule_*   | array   | [`rule_1`, `rule_1_operator`, `rule_1_input`]                                                                                                          |       NO |
+| rule_*   | array   | [`rule_2`, `rule_2_operator`, `rule_2_input`], [etc]                                                                                                   |      YES |
+| type     | string  | `song`, `album`, `artist`, `song_artist`, `album_artist`, `label`, `playlist`, `podcast`, `podcast_episode`, `genre`, `user`, `video` (default `song`) |      YES |
+| random   | boolean | `0`, `1` (random order of results; default to 0)                                                                                                       |      YES |
+| 'offset' | integer | Return results starting from this index position                                                                                                       |      YES |
+| 'limit'  | integer | Maximum number of results to return                                                                                                                    |      YES |
 
 * return array
 
@@ -451,7 +476,7 @@ This returns albums based on the provided search filters
 | 'update'  | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
 | 'offset'  | integer    | Return results starting from this index position                                                   |      YES |
 | 'limit'   | integer    | Maximum number of results to return                                                                |      YES |
-| 'include' | string     | `albums`, `songs` (include child objects in the response)                                          |      YES |
+| 'include' | string     | `songs` (include child objects in the response)                                                    |      YES |
 
 * return array
 
@@ -509,12 +534,11 @@ This returns a single album based on the UID provided
 
 This returns the songs of a specified album
 
-| Input    | Type    | Description                                               | Optional |
-|----------|---------|-----------------------------------------------------------|---------:|
-| 'filter' | string  | UID of Album, returns song JSON                           |       NO |
-| 'exact'  | boolean | `0`, `1` (if true don't group songs from different disks) |      YES |
-| 'offset' | integer | Return results starting from this index position          |      YES |
-| 'limit'  | integer | Maximum number of results to return                       |      YES |
+| Input    | Type    | Description                                      | Optional |
+|----------|---------|--------------------------------------------------|---------:|
+| 'filter' | string  | UID of Album, returns song JSON                  |       NO |
+| 'offset' | integer | Return results starting from this index position |      YES |
+| 'limit'  | integer | Maximum number of results to return              |      YES |
 
 * return array
 
@@ -590,7 +614,7 @@ This returns the artists associated with the genre in question as defined by the
 
 | Input    | Type    | Description                                      | Optional |
 |----------|---------|--------------------------------------------------|---------:|
-| 'filter' | string  | UID of genre, returns artist JSON                |      YES |
+| 'filter' | string  | UID of genre, returns artist JSON                |       NO |
 | 'offset' | integer | Return results starting from this index position |      YES |
 | 'limit'  | integer | Maximum number of results to return              |      YES |
 
@@ -614,7 +638,7 @@ This returns the albums associated with the genre in question
 
 | Input    | Type    | Description                                      | Optional |
 |----------|---------|--------------------------------------------------|---------:|
-| 'filter' | string  | UID of genre, returns album JSON                 |      YES |
+| 'filter' | string  | UID of genre, returns album JSON                 |       NO |
 | 'offset' | integer | Return results starting from this index position |      YES |
 | 'limit'  | integer | Maximum number of results to return              |      YES |
 
@@ -638,7 +662,7 @@ returns the songs for this genre
 
 | Input    | Type    | Description                                      | Optional |
 |----------|---------|--------------------------------------------------|---------:|
-| 'filter' | string  | UID of genre, returns song JSON                  |      YES |
+| 'filter' | string  | UID of genre, returns song JSON                  |       NO |
 | 'offset' | integer | Return results starting from this index position |      YES |
 | 'limit'  | integer | Maximum number of results to return              |      YES |
 
@@ -702,6 +726,7 @@ returns a single song
 "genre": [],
 "albumartist": {},
 "filename": "",
+"disk": 0,
 "track": 0,
 "playlisttrack": 0,
 "time": 0,
@@ -712,10 +737,10 @@ returns a single song
 "mime": "",
 "url": "",
 "size": 0,
-"mbid": "0",
+"mbid": "",
 "album_mbid": "",
 "artist_mbid": "",
-"albumartist_mbid": ",
+"albumartist_mbid": "",
 "art": "",
 "flag": 0,
 "preciserating": 0.0,
@@ -726,12 +751,16 @@ returns a single song
 "composer": "",
 "channels": null,
 "comment": "",
+"license": "",
 "publisher": "",
 "language": "",
+"lyrics": "",
 "replaygain_album_gain": 0.000000,
 "replaygain_album_peak": 0.000000,
 "replaygain_track_gain": 0.000000,
-"replaygain_track_peak": 0.000000
+"replaygain_track_peak": 0.000000,
+"r128_album_gain": 0,
+"r128_track_gain": 0
 ```
 
 * throws object
@@ -745,6 +774,8 @@ returns a single song
 ### song_delete
 
 Delete an existing song. (if you are allowed to)
+
+**ACCESS REQUIRED:** 75 (Catalog Manager) to delete any song, or the user who uploaded it when `upload_allow_remove` is enabled. `delete_from_disk` must also be enabled.
 
 | Input    | Type   | Description           | Optional |
 |----------|--------|-----------------------|---------:|
@@ -783,6 +814,7 @@ This takes a url and returns the song object in question
 "genre": [],
 "albumartist": {},
 "filename": "",
+"disk": 0,
 "track": 0,
 "playlisttrack": 0,
 "time": 0,
@@ -807,12 +839,16 @@ This takes a url and returns the song object in question
 "composer": "",
 "channels": null,
 "comment": "",
+"license": "",
 "publisher": "",
 "language": "",
+"lyrics": "",
 "replaygain_album_gain": 0.000000,
 "replaygain_album_peak": 0.000000,
 "replaygain_track_gain": 0.000000,
-"replaygain_track_peak": 0.000000
+"replaygain_track_peak": 0.000000,
+"r128_album_gain": 0,
+"r128_track_gain": 0
 ```
 
 * throws object
@@ -827,16 +863,14 @@ This takes a url and returns the song object in question
 
 This returns playlists based on the specified filter
 
-| Input         | Type       | Description                                                                                        | Optional |
-|---------------|------------|----------------------------------------------------------------------------------------------------|---------:|
-| 'filter'      | string     | Filter results to match this string                                                                |      YES |
-| 'exact'       | boolean    | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)                                    |      YES |
-| 'add'         | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date    |      YES |
-| 'update'      | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
-| 'offset'      | integer    | Return results starting from this index position                                                   |      YES |
-| 'limit'       | integer    | Maximum number of results to return                                                                |      YES |
-| 'hide_search' | integer    | `0`, `1` (if true do not include searches/smartlists in the result)                                |      YES |
-| 'show_dupes'  | integer    | `0`, `1` (if true if true ignore 'api_hide_dupe_searches' setting)                                 |      YES |
+| Input         | Type    | Description                                                         | Optional |
+|---------------|---------|---------------------------------------------------------------------|---------:|
+| 'filter'      | string  | Filter results to match this string                                 |      YES |
+| 'exact'       | boolean | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)     |      YES |
+| 'offset'      | integer | Return results starting from this index position                    |      YES |
+| 'limit'       | integer | Maximum number of results to return                                 |      YES |
+| 'hide_search' | integer | `0`, `1` (if true do not include searches/smartlists in the result) |      YES |
+| 'show_dupes'  | integer | `0`, `1` (if true if true ignore 'api_hide_dupe_searches' setting)  |      YES |
 
 * return array
 
@@ -860,10 +894,19 @@ This returns a single playlist
 |----------|--------|----------------------------------------|---------:|
 | 'filter' | string | UID of playlist, returns playlist JSON |       NO |
 
-* return array
+* return object
 
 ```JSON
-"playlist": []
+"id": "",
+"name": "",
+"owner": "",
+"items": 0,
+"type": "",
+"art": "",
+"flag": 0,
+"preciserating": 0.0,
+"rating": 0.0,
+"averagerating": 0.0
 ```
 
 * throws object
@@ -908,10 +951,19 @@ This create a new playlist and return it
 | 'name' | string | Playlist name                       |       NO |
 | 'type' | string | `public`, `private` (Playlist type) |      YES |
 
-* return array
+* return object
 
 ```JSON
-"playlist": []
+"id": "",
+"name": "",
+"owner": "",
+"items": 0,
+"type": "",
+"art": "",
+"flag": 0,
+"preciserating": 0.0,
+"rating": 0.0,
+"averagerating": 0.0
 ```
 
 * throws object
@@ -929,14 +981,17 @@ Previously name and type were mandatory while filter wasn't. this has been rever
 
 **NOTE** items and tracks must be sent together and be of equal length
 
-| Input    | Type   | Description                                                       | Optional |
-|----------|--------|-------------------------------------------------------------------|---------:|
-| 'filter' | string | UID of Playlist                                                   |       NO |
-| 'name'   | string | Playlist name                                                     |      YES |
-| 'type'   | string | `public`, `private` (Playlist type)                               |      YES |
-| 'owner'  | string | Change playlist owner to the user id (-1 = System playlist)       |      YES |
-| 'items'  | string | comma-separated song_id's (replaces existing items with a new id) |      YES |
-| 'tracks' | string | comma-separated playlisttrack numbers matched to 'items' in order |      YES |
+**ACCESS REQUIRED:** 100 (Admin) to edit another user's playlist, otherwise the owner.
+
+| Input    | Type    | Description                                                                         | Optional |
+|----------|---------|-------------------------------------------------------------------------------------|---------:|
+| 'filter' | string  | UID of Playlist                                                                     |       NO |
+| 'name'   | string  | Playlist name                                                                       |      YES |
+| 'type'   | string  | `public`, `private` (Playlist type)                                                 |      YES |
+| 'owner'  | string  | Change playlist owner to the user id (-1 = System playlist)                         |      YES |
+| 'items'  | string  | comma-separated song_id's (replaces existing items with a new id)                   |      YES |
+| 'tracks' | string  | comma-separated playlisttrack numbers matched to 'items' in order                   |      YES |
+| 'sort'   | boolean | `0`, `1` (if true sort the playlist tracks by artist, album, disk, track and title) |      YES |
 
 * return object
 
@@ -955,6 +1010,8 @@ Previously name and type were mandatory while filter wasn't. this has been rever
 ### playlist_delete
 
 This deletes a playlist
+
+**ACCESS REQUIRED:** 100 (Admin) to delete another user's playlist, otherwise the owner.
 
 | Input    | Type   | Description     | Optional |
 |----------|--------|-----------------|---------:|
@@ -977,6 +1034,8 @@ This deletes a playlist
 ### playlist_add_song
 
 This adds a song to a playlist. setting check=1 will not add duplicates to the playlist
+
+**ACCESS REQUIRED:** 100 (Admin) to change another user's playlist, otherwise the owner or a collaborator.
 
 | Input    | Type    | Description                                                   | Optional |
 |----------|---------|---------------------------------------------------------------|---------:|
@@ -1003,11 +1062,14 @@ This adds a song to a playlist. setting check=1 will not add duplicates to the p
 This remove a song from a playlist.
 Previous versions required 'track' instead of 'song'.
 
-| Input    | Type    | Description                          | Optional |
-|----------|---------|--------------------------------------|---------:|
-| 'filter' | string  | UID of Playlist                      |       NO |
-| 'song'   | string  | UID of song to remove from playlist  |      YES |
-| 'track'  | integer | Track number to remove from playlist |      YES |
+**ACCESS REQUIRED:** 100 (Admin) to change another user's playlist, otherwise the owner or a collaborator.
+
+| Input    | Type    | Description                                           | Optional |
+|----------|---------|-------------------------------------------------------|---------:|
+| 'filter' | string  | UID of Playlist                                       |       NO |
+| 'song'   | string  | UID of song to remove from playlist                   |      YES |
+| 'track'  | integer | Track number to remove from playlist                  |      YES |
+| 'clear'  | boolean | `0`, `1` (if true remove all items from the playlist) |      YES |
 
 * return object
 
@@ -1053,6 +1115,8 @@ Get a list of song JSON, indexes or id's based on some simple search criteria
 "error": ""
 ```
 
+With `format=id` the response is a plain JSON array of song ids (e.g. `[123, 456]`) with no wrapper key.
+
 SONG [Example](https://raw.githubusercontent.com/ampache/python3-ampache/api5/docs/json-responses/playlist_generate%20\(song\).json)
 
 INDEX [Example](https://raw.githubusercontent.com/ampache/python3-ampache/api5/docs/json-responses/playlist_generate%20\(index\).json)
@@ -1063,12 +1127,16 @@ ID [Example](https://raw.githubusercontent.com/ampache/python3-ampache/api5/docs
 
 This searches the shares and returns... shares
 
-| Input    | Type    | Description                                       | Optional |
-|----------|---------|---------------------------------------------------|---------:|
-| 'filter' | string  | Filter results to match this string               |      YES |
-| 'exact'  | boolean | `0`, `1` boolean to match the exact filter string |      YES |
-| 'offset' | integer | Return results starting from this index position  |      YES |
-| 'limit'  | integer | Maximum number of results to return               |      YES |
+**ACCESS REQUIRED:** 75 (Catalog Manager) to see another user's shares, otherwise the owner.
+
+| Input    | Type       | Description                                                                                        | Optional |
+|----------|------------|----------------------------------------------------------------------------------------------------|---------:|
+| 'filter' | string     | Filter results to match this string                                                                |      YES |
+| 'exact'  | boolean    | `0`, `1` boolean to match the exact filter string                                                  |      YES |
+| 'add'    | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date    |      YES |
+| 'update' | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
+| 'offset' | integer    | Return results starting from this index position                                                   |      YES |
+| 'limit'  | integer    | Maximum number of results to return                                                                |      YES |
 
 * return array
 
@@ -1087,6 +1155,8 @@ This searches the shares and returns... shares
 ### share
 
 Return shares by UID
+
+**ACCESS REQUIRED:** 75 (Catalog Manager) to see another user's shares, otherwise the owner.
 
 | Input    | Type   | Description                     | Optional |
 |----------|--------|---------------------------------|---------:|
@@ -1128,14 +1198,28 @@ Takes the file id with optional description and expires parameters.
 | Input         | Type    | Description                                   | Optional |
 |---------------|---------|-----------------------------------------------|---------:|
 | 'filter'      | string  | UID of object you are sharing                 |       NO |
-| 'type'        | string  | object_type                                   |       NO |
+| 'type'        | string  | `song`, `album`, `artist` (object_type)       |       NO |
 | 'description' | string  | description (will be filled for you if empty) |      YES |
 | 'expires'     | integer | days to keep active                           |      YES |
 
-* return array
+* return object
 
 ```JSON
-"share": []
+"id": "",
+"name": "",
+"owner": "",
+"allow_stream": 0,
+"allow_download": 0,
+"creation_date": "",
+"lastvisit_date": "",
+"object_type": "",
+"object_id": "",
+"expire_days": 0,
+"max_counter": 0,
+"counter": 0,
+"secret": "",
+"public_url": "",
+"description": ""
 ```
 
 * throws object
@@ -1150,6 +1234,8 @@ Takes the file id with optional description and expires parameters.
 
 Update the description and/or expiration date for an existing share.
 Takes the share id to update with optional description and expires parameters.
+
+**ACCESS REQUIRED:** 75 (Catalog Manager) to change another user's share, otherwise the owner.
 
 | Input         | Type    | Description                  | Optional |
 |---------------|---------|------------------------------|---------:|
@@ -1176,6 +1262,8 @@ Takes the share id to update with optional description and expires parameters.
 ### share_delete
 
 Delete an existing share.
+
+**ACCESS REQUIRED:** 75 (Catalog Manager) to delete another user's share, otherwise the owner.
 
 | Input    | Type   | Description            | Optional |
 |----------|--------|------------------------|---------:|
@@ -1220,6 +1308,31 @@ Return similar artist id's or similar song ids compared to the input filter
 ```
 
 [Example](https://raw.githubusercontent.com/ampache/python3-ampache/api5/docs/json-responses/get_similar.json)
+
+### search
+
+Alias of [advanced_search](#advanced_search). It takes the same rules and returns the same results.
+
+| Input    | Type    | Description                                                                                                                                            | Optional |
+|----------|---------|--------------------------------------------------------------------------------------------------------------------------------------------------------|---------:|
+| operator | string  | and, or (whether to match one rule or all; default `and`)                                                                                              |      YES |
+| rule_*   | array   | [`rule_1`, `rule_1_operator`, `rule_1_input`], [`rule_2`, `rule_2_operator`, `rule_2_input`], [etc]                                                    |       NO |
+| type     | string  | `song`, `album`, `artist`, `song_artist`, `album_artist`, `label`, `playlist`, `podcast`, `podcast_episode`, `genre`, `user`, `video` (default `song`) |      YES |
+| random   | boolean | `0`, `1` (random order of results; default to 0)                                                                                                       |      YES |
+| 'offset' | integer | Return results starting from this index position                                                                                                       |      YES |
+| 'limit'  | integer | Maximum number of results to return                                                                                                                    |      YES |
+
+* return array
+
+```JSON
+"song": []|"album": []|"artist": []|"playlist": []|"label": []|"user": []|"video": []
+```
+
+* throws object
+
+```JSON
+"error": ""
+```
 
 ### search_songs
 
@@ -1287,7 +1400,14 @@ This returns a single video
 "resolution": "",
 "size": 0,
 "genre": [],
-"url": ""
+"time": 0,
+"url": "",
+"art": "",
+"flag": 0,
+"preciserating": 0.0,
+"rating": 0.0,
+"averagerating": 0.0,
+"playcount": 0
 ```
 
 * throws object
@@ -1302,12 +1422,15 @@ This returns a single video
 
 Get information about podcasts
 
-| Input     | Type    | Description                                                                   | Optional |
-|-----------|---------|-------------------------------------------------------------------------------|---------:|
-| 'filter'  | string  | Value is Alpha Match for returned results, may be more than one letter/number |      YES |
-| 'offset'  | integer | Return results starting from this index position                              |      YES |
-| 'limit'   | integer | Maximum number of results to return                                           |      YES |
-| 'include' | string  | `episodes` (include podcast_episodes in the response)                         |      YES |
+| Input     | Type       | Description                                                                                        | Optional |
+|-----------|------------|----------------------------------------------------------------------------------------------------|---------:|
+| 'filter'  | string     | Value is Alpha Match for returned results, may be more than one letter/number                      |      YES |
+| 'exact'   | boolean    | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)                                    |      YES |
+| 'add'     | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date    |      YES |
+| 'update'  | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
+| 'offset'  | integer    | Return results starting from this index position                                                   |      YES |
+| 'limit'   | integer    | Maximum number of results to return                                                                |      YES |
+| 'include' | string     | `episodes` (include podcast_episodes in the response)                                              |      YES |
 
 * return array
 
@@ -1346,6 +1469,11 @@ Get the podcast from it's id.
 "build_date": "",
 "sync_date": "",
 "public_url": "",
+"art": "",
+"flag": 0,
+"preciserating": 0.0,
+"rating": 0.0,
+"averagerating": 0.0,
 "podcast_episode": []
 ```
 
@@ -1369,10 +1497,26 @@ Takes the url and catalog parameters.
 | 'url'     | string | rss url for podcast |       NO |
 | 'catalog' | string | podcast catalog     |       NO |
 
-* return array
+* return object
 
 ```JSON
-"podcast": []
+"id": "",
+"name": "",
+"description": "",
+"language": "",
+"copyright": "",
+"feed_url": "",
+"generator": "",
+"website": "",
+"build_date": "",
+"sync_date": "",
+"public_url": "",
+"art": "",
+"flag": 0,
+"preciserating": 0.0,
+"rating": 0.0,
+"averagerating": 0.0,
+"podcast_episode": []
 ```
 
 * throws object
@@ -1470,10 +1614,35 @@ Get the podcast_episode from it's id.
 |----------|--------|---------------------------|---------:|
 | 'filter' | string | podcast_episode ID number |       NO |
 
-* return array
+* return object
 
 ```JSON
-"podcast_episode": []
+"id": "",
+"title": "",
+"name": "",
+"description": "",
+"category": "",
+"author": "",
+"author_full": "",
+"website": "",
+"pubdate": "",
+"state": "",
+"filelength": "",
+"filesize": "",
+"filename": "",
+"mime": "",
+"time": 0,
+"size": 0,
+"public_url": "",
+"url": "",
+"catalog": "",
+"art": "",
+"flag": 0,
+"preciserating": 0.0,
+"rating": 0.0,
+"averagerating": 0.0,
+"playcount": 0,
+"played": ""
 ```
 
 * throws object
@@ -1487,6 +1656,8 @@ Get the podcast_episode from it's id.
 ### podcast_episode_delete
 
 Delete an existing podcast_episode.
+
+**ACCESS REQUIRED:** 75 (Catalog Manager)
 
 | Input    | Type   | Description                      | Optional |
 |----------|--------|----------------------------------|---------:|
@@ -1511,19 +1682,19 @@ Delete an existing podcast_episode.
 Get some items based on some simple search types and filters. (Random by default)
 This method **HAD** partial backwards compatibility with older api versions but it has now been removed
 
-| Input      | Type    | Description                                                                  | Optional |
-|------------|---------|------------------------------------------------------------------------------|---------:|
-| 'type'     | string  | `song`, `album`, `artist`, `video`, `playlist`, `podcast`, `podcast_episode` |       NO |
-| 'filter'   | string  | `newest`, `highest`, `frequent`, `recent`, `forgotten`, `flagged`, `random`  |      YES |
-| 'user_id'  | integer |                                                                              |      YES |
-| 'username' | string  |                                                                              |      YES |
-| 'offset'   | integer | Return results starting from this index position                             |      YES |
-| 'limit'    | integer | Maximum number of results to return                                          |      YES |
+| Input      | Type    | Description                                                                                                                              | Optional |
+|------------|---------|------------------------------------------------------------------------------------------------------------------------------------------|---------:|
+| 'type'     | string  | `song`, `album`, `artist`, `video`, `playlist`, `podcast`, `podcast_episode` (`video` needs `allow_video`, podcast types need `podcast`) |       NO |
+| 'filter'   | string  | `newest`, `highest`, `frequent`, `recent`, `forgotten`, `flagged`, `random` (default `random`)                                           |      YES |
+| 'user_id'  | integer | Get the stats for this user instead of yourself                                                                                          |      YES |
+| 'username' | string  | Get the stats for this user instead of yourself (overrides `user_id`)                                                                    |      YES |
+| 'offset'   | integer | Return results starting from this index position                                                                                         |      YES |
+| 'limit'    | integer | Maximum number of results to return (default: the `popular_threshold` config value, 10)                                                  |      YES |
 
 * return array
 
 ```JSON
-"song": []|"album": []|"artist": []
+"song": []|"album": []|"artist": []|"playlist": []|"video": []|"podcast": []|"podcast_episode": []
 ```
 
 * throws object
@@ -1546,11 +1717,20 @@ This gets a user's public information
 |------------|--------|-------------------------------------|---------:|
 | 'username' | string | Username of the user to get details |       NO |
 
-* return array
+* return object
 
 ```JSON
-"user": []
+"id": "",
+"username": "",
+"create_date": 0,
+"last_seen": 0,
+"website": "",
+"state": "",
+"city": "",
+"fullname": ""
 ```
+
+`fullname` is only returned when the user has made their full name public. When you are an administrator or request your own username the object also includes `auth`, `email`, `access`, `fullname_public`, `validation` and `disabled`.
 
 * throws object
 
@@ -1566,13 +1746,13 @@ Create a new user. (Requires the username, password and email.)
 
 **ACCESS REQUIRED:** 100 (Admin)
 
-| Input      | Type    | Description               | Optional |
-|------------|---------|---------------------------|---------:|
-| 'username' | string  | $username                 |       NO |
-| 'password' | string  | hash('sha256', $password) |       NO |
-| 'email'    | string  | e.g. `user@gmail.com`     |       NO |
-| 'fullname' | string  |                           |      YES |
-| 'disable'  | boolean | `0`, `1`                  |      YES |
+| Input      | Type    | Description                       | Optional |
+|------------|---------|-----------------------------------|---------:|
+| 'username' | string  | $username                         |       NO |
+| 'password' | string  | hash('sha256', $password)         |       NO |
+| 'email'    | string  | e.g. `user@gmail.com`             |       NO |
+| 'fullname' | string  | Full name (default: the username) |      YES |
+| 'disable'  | boolean | `0`, `1`                          |      YES |
 
 * return object
 
@@ -1593,6 +1773,8 @@ Create a new user. (Requires the username, password and email.)
 Update an existing user.
 
 **ACCESS REQUIRED:** 100 (Admin)
+
+A `password` for an administrator account is refused and `password` is ignored when `simple_user_mode` is enabled. An invalid `email` or `website` is ignored.
 
 | Input        | Type    | Description               | Optional |
 |--------------|---------|---------------------------|---------:|
@@ -1619,6 +1801,38 @@ Update an existing user.
 ```
 
 [Example](https://raw.githubusercontent.com/ampache/python3-ampache/api5/docs/json-responses/user_update.json)
+
+### user_edit
+
+Alias of [user_update](#user_update). Update an existing user.
+
+**ACCESS REQUIRED:** 100 (Admin)
+
+A `password` for an administrator account is refused and `password` is ignored when `simple_user_mode` is enabled. An invalid `email` or `website` is ignored.
+
+| Input        | Type    | Description               | Optional |
+|--------------|---------|---------------------------|---------:|
+| 'username'   | string  | $username                 |       NO |
+| 'password'   | string  | hash('sha256', $password) |      YES |
+| 'email'      | string  | e.g. `user@gmail.com`     |      YES |
+| 'fullname'   | string  |                           |      YES |
+| 'website'    | string  |                           |      YES |
+| 'state'      | string  |                           |      YES |
+| 'city'       | string  |                           |      YES |
+| 'disable'    | boolean | `0`, `1`                  |      YES |
+| 'maxbitrate' | string  |                           |      YES |
+
+* return object
+
+```JSON
+"success": ""
+```
+
+* throws object
+
+```JSON
+"error": ""
+```
 
 ### user_delete
 
@@ -1648,14 +1862,12 @@ Delete an existing user.
 
 This returns licenses based on the specified filter
 
-| Input    | Type       | Description                                                                                        | Optional |
-|----------|------------|----------------------------------------------------------------------------------------------------|---------:|
-| 'filter' | string     | Filter results to match this string                                                                |      YES |
-| 'exact'  | boolean    | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)                                    |      YES |
-| 'add'    | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date    |      YES |
-| 'update' | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
-| 'offset' | integer    |                                                                                                    |      YES |
-| 'limit'  | integer    |                                                                                                    |      YES |
+| Input    | Type    | Description                                                     | Optional |
+|----------|---------|-----------------------------------------------------------------|---------:|
+| 'filter' | string  | Filter results to match this string                             |      YES |
+| 'exact'  | boolean | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`) |      YES |
+| 'offset' | integer | Return results starting from this index position                |      YES |
+| 'limit'  | integer | Maximum number of results to return                             |      YES |
 
 * return array
 
@@ -1724,14 +1936,12 @@ This returns the songs for a license
 
 This returns live_streams based on the specified filter
 
-| Input    | Type       | Description                                                                                        | Optional |
-|----------|------------|----------------------------------------------------------------------------------------------------|---------:|
-| 'filter' | string     | Filter results to match this string                                                                |      YES |
-| 'exact'  | boolean    | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)                                    |      YES |
-| 'add'    | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date    |      YES |
-| 'update' | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
-| 'offset' | integer    | Return results starting from this index position                                                   |      YES |
-| 'limit'  | integer    | Maximum number of results to return                                                                |      YES |
+| Input    | Type    | Description                                                     | Optional |
+|----------|---------|-----------------------------------------------------------------|---------:|
+| 'filter' | string  | Filter results to match this string                             |      YES |
+| 'exact'  | boolean | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`) |      YES |
+| 'offset' | integer | Return results starting from this index position                |      YES |
+| 'limit'  | integer | Maximum number of results to return                             |      YES |
 
 * return array
 
@@ -1760,14 +1970,10 @@ This returns a single live_stream
 ```JSON
 "id": "",
 "name": "",
-"artists": 0,
-"summary": "",
-"external_link": "'",
-"address": "",
-"category": "",
-"email": "",
-"website": "",
-"user": 0
+"url": "",
+"codec": "",
+"catalog": "",
+"site_url": ""
 ```
 
 * throws object
@@ -1782,14 +1988,12 @@ This returns a single live_stream
 
 This returns labels based on the specified filter
 
-| Input    | Type       | Description                                                                                        | Optional |
-|----------|------------|----------------------------------------------------------------------------------------------------|---------:|
-| 'filter' | string     | Filter results to match this string                                                                |      YES |
-| 'exact'  | boolean    | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`)                                    |      YES |
-| 'add'    | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'add' date newer than the specified date    |      YES |
-| 'update' | set_filter | ISO 8601 Date Format (2020-09-16) Find objects with an 'update' time newer than the specified date |      YES |
-| 'offset' | integer    | Return results starting from this index position                                                   |      YES |
-| 'limit'  | integer    | Maximum number of results to return                                                                |      YES |
+| Input    | Type    | Description                                                     | Optional |
+|----------|---------|-----------------------------------------------------------------|---------:|
+| 'filter' | string  | Filter results to match this string                             |      YES |
+| 'exact'  | boolean | `0`, `1` (if true filter is exact `=` rather than fuzzy `LIKE`) |      YES |
+| 'offset' | integer | Return results starting from this index position                |      YES |
+| 'limit'  | integer | Maximum number of results to return                             |      YES |
 
 * return array
 
@@ -1840,11 +2044,12 @@ This returns a single label
 
 This returns the artists for a label
 
-| Input    | Type    | Description                                      | Optional |
-|----------|---------|--------------------------------------------------|---------:|
-| 'filter' | string  | UID of label, returns artist JSON                |       NO |
-| 'offset' | integer | Return results starting from this index position |      YES |
-| 'limit'  | integer | Maximum number of results to return              |      YES |
+| Input     | Type    | Description                                               | Optional |
+|-----------|---------|-----------------------------------------------------------|---------:|
+| 'filter'  | string  | UID of label, returns artist JSON                         |       NO |
+| 'include' | string  | `albums`, `songs` (include child objects in the response) |      YES |
+| 'offset'  | integer | Return results starting from this index position          |      YES |
+| 'limit'   | integer | Maximum number of results to return                       |      YES |
 
 * return array
 
@@ -1930,10 +2135,10 @@ This follow/unfollow a user
 
 This gets the latest posted shouts
 
-| Input      | Type    | Description                         | Optional |
-|------------|---------|-------------------------------------|---------:|
-| 'username' | string  | Get latest shouts for this username |      YES |
-| 'limit'    | integer | Maximum number of results to return |      YES |
+| Input      | Type    | Description                                                                             | Optional |
+|------------|---------|-----------------------------------------------------------------------------------------|---------:|
+| 'username' | string  | Get latest shouts for this username                                                     |      YES |
+| 'limit'    | integer | Maximum number of results to return (default: the `popular_threshold` config value, 10) |      YES |
 
 * return array
 
@@ -1953,11 +2158,11 @@ This gets the latest posted shouts
 
 This rates a library item
 
-| Input    | Type    | Description                                                                                             | Optional |
-|----------|---------|---------------------------------------------------------------------------------------------------------|---------:|
-| 'type'   | string  | `song`, `album`, `artist`, `playlist`, `podcast`, `podcast_episode`, `video`, `tvshow`, `tvshow_season` |       NO |
-| 'id'     | integer | library item id                                                                                         |       NO |
-| 'rating' | integer | rating between 0-5                                                                                      |       NO |
+| Input    | Type    | Description                                                                                 | Optional |
+|----------|---------|---------------------------------------------------------------------------------------------|---------:|
+| 'type'   | string  | `song`, `album`, `artist`, `playlist`, `podcast`, `podcast_episode`, `video`, `live_stream` |       NO |
+| 'id'     | integer | library item id                                                                             |       NO |
+| 'rating' | integer | rating between 0-5                                                                          |       NO |
 
 * return object
 
@@ -1980,11 +2185,11 @@ This flags a library item as a favorite
 * Setting flag to true (1) will set the flag
 * Setting flag to false (0) will remove the flag
 
-| Input  | Type    | Description                                                                                             | Optional |
-|--------|---------|---------------------------------------------------------------------------------------------------------|---------:|
-| 'type' | string  | `song`, `album`, `artist`, `playlist`, `podcast`, `podcast_episode`, `video`, `tvshow`, `tvshow_season` |       NO |
-| 'id'   | integer | $object_id                                                                                              |       NO |
-| 'flag' | boolean | `0`, `1`                                                                                                |       NO |
+| Input  | Type    | Description                                                                                 | Optional |
+|--------|---------|---------------------------------------------------------------------------------------------|---------:|
+| 'type' | string  | `song`, `album`, `artist`, `playlist`, `podcast`, `podcast_episode`, `video`, `live_stream` |       NO |
+| 'id'   | integer | $object_id                                                                                  |       NO |
+| 'flag' | boolean | `0`, `1`                                                                                    |       NO |
 
 * return object
 
@@ -2008,12 +2213,12 @@ If you don't supply a user id (optional) then just fall back to you.
 
 **ACCESS REQUIRED:** 100 (Admin) permission to change another user's play history
 
-| Input    | Type    | Description | Optional |
-|----------|---------|-------------|---------:|
-| 'id'     | integer | $object_id  |       NO |
-| 'user'   | integer | $user_id    |      YES |
-| 'client' | string  | $agent      |      YES |
-| 'date'   | integer | UNIXTIME()  |      YES |
+| Input    | Type    | Description                            | Optional |
+|----------|---------|----------------------------------------|---------:|
+| 'id'     | integer | $object_id                             |       NO |
+| 'user'   | string  | $user_id (a username is also accepted) |      YES |
+| 'client' | string  | $agent (default: `api`)                |      YES |
+| 'date'   | integer | UNIXTIME() (default: now)              |      YES |
 
 * return object
 
@@ -2041,8 +2246,8 @@ Search for a song using text info and then record a play if found. This allows o
 | 'songmbid'   | string  | `song_mbid` also supported   |      YES |
 | 'artistmbid' | string  | `artist_mbid` also supported |      YES |
 | 'albummbid'  | string  | `album_mbid` also supported  |      YES |
-| 'date'       | integer | UNIXTIME()                   |      YES |
-| 'client'     | string  | $agent                       |      YES |
+| 'date'       | integer | UNIXTIME() (default: now)    |      YES |
+| 'client'     | string  | $agent (default: `api`)      |      YES |
 
 * return object
 
@@ -2062,9 +2267,11 @@ Search for a song using text info and then record a play if found. This allows o
 
 This searches the catalogs and returns... catalogs
 
-| Input    | Type   | Description                                                                    | Optional |
-|----------|--------|--------------------------------------------------------------------------------|---------:|
-| 'filter' | string | `music`, `clip`, `tvshow`, `movie`, `personal_video`, `podcast` (Catalog type) |      YES |
+| Input    | Type    | Description                                                                             | Optional |
+|----------|---------|-----------------------------------------------------------------------------------------|---------:|
+| 'filter' | string  | `music`, `clip`, `tvshow`, `movie`, `personal_video`, `video`, `podcast` (Catalog type) |      YES |
+| 'offset' | integer | Return results starting from this index position                                        |      YES |
+| 'limit'  | integer | Maximum number of results to return                                                     |      YES |
 
 * return array
 
@@ -2118,10 +2325,10 @@ Kick off a catalog update or clean for the selected catalog
 
 **ACCESS REQUIRED:** 75 (Catalog Manager)
 
-| Input     | Type    | Description                       | Optional |
-|-----------|---------|-----------------------------------|---------:|
-| 'task'    | string  | `add_to_catalog`, `clean_catalog` |       NO |
-| 'catalog' | integer | $catalog_id                       |       NO |
+| Input     | Type    | Description                                                       | Optional |
+|-----------|---------|-------------------------------------------------------------------|---------:|
+| 'task'    | string  | `add_to_catalog`, `clean_catalog`, `verify_catalog`, `gather_art` |       NO |
+| 'catalog' | integer | $catalog_id                                                       |       NO |
 
 * return object
 
@@ -2146,6 +2353,8 @@ Single file versions of catalog add, clean, verify and remove (delete)
 Make sure you remember to urlencode those file names!
 
 **ACCESS REQUIRED:** 50 (Content Manager)
+
+The `remove` task also needs `delete_from_disk` to be enabled, otherwise error 4703 is returned.
 
 | Input     | Type    | Description                                                              | Optional |
 |-----------|---------|--------------------------------------------------------------------------|---------:|
@@ -2198,7 +2407,7 @@ This get current user friends timeline
 | Input   | Type    | Description                         | Optional |
 |---------|---------|-------------------------------------|---------:|
 | 'limit' | integer | Maximum number of results to return |      YES |
-| 'since' | integer | UNIXTIME()                          |       NO |
+| 'since' | integer | UNIXTIME()                          |      YES |
 
 * return array
 
@@ -2217,6 +2426,8 @@ This get current user friends timeline
 ### update_from_tags
 
 Update a single album, artist, song from the tag data
+
+**ACCESS REQUIRED:** 50 (Content Manager)
 
 | Input  | Type    | Description                     | Optional |
 |--------|---------|---------------------------------|---------:|
@@ -2265,20 +2476,21 @@ Make sure lastfm_API_key is set in your configuration file
 ### update_art
 
 Updates a single album, artist, song running the gather_art process
-Doesn't overwrite existing art by default.
+Existing art is replaced unless you send `overwrite=0`, which keeps whatever art is already there.
 
 **ACCESS REQUIRED:** 75 (Catalog Manager)
 
-| Input       | Type    | Description       | Optional |
-|-------------|---------|-------------------|---------:|
-| 'id'        | integer | $object_id        |       NO |
-| 'type'      | string  | `song`, `podcast` |       NO |
-| 'overwrite' | boolean | `0`, `1`          |      YES |
+| Input       | Type    | Description                                    | Optional |
+|-------------|---------|------------------------------------------------|---------:|
+| 'id'        | integer | $object_id                                     |       NO |
+| 'type'      | string  | `artist`, `album`                              |       NO |
+| 'overwrite' | boolean | `0`, `1` (default `1`; `0` keeps existing art) |      YES |
 
 * return object
 
 ```JSON
-"success": ""
+"success": "",
+"art": ""
 ```
 
 * throws object
@@ -2294,6 +2506,8 @@ Doesn't overwrite existing art by default.
 Sync and download new podcast episodes
 
 **ACCESS REQUIRED:** 50 (Content Manager)
+
+`filter` is also accepted in place of `id`.
 
 | Input | Type    | Description | Optional |
 |-------|---------|-------------|---------:|
@@ -2323,8 +2537,21 @@ Get your user preference by name
 
 * return array
 
+The response is a plain JSON array holding the preference, with no wrapper key.
+
 ```JSON
-"preference": []
+[
+    {
+        "id": 0,
+        "name": "",
+        "level": 0,
+        "description": "",
+        "value": "",
+        "type": "",
+        "category": "",
+        "subcategory": ""
+    }
+]
 ```
 
 * throws object
@@ -2347,8 +2574,21 @@ Get your server preference by name
 
 * return array
 
+The response is a plain JSON array holding the preference, with no wrapper key.
+
 ```JSON
-"preference": []
+[
+    {
+        "id": 0,
+        "name": "",
+        "level": 0,
+        "description": "",
+        "value": "",
+        "type": "",
+        "category": "",
+        "subcategory": ""
+    }
+]
 ```
 
 * throws object
@@ -2375,10 +2615,23 @@ Add a new preference to your server
 | 'subcategory' | string  |                                                                        |      YES |
 | 'level'       | integer | access level required to change the value (default 100)                |      YES |
 
-* return object
+* return array
+
+The response is a plain JSON array holding the preference, with no wrapper key.
 
 ```JSON
-"success": ""
+[
+    {
+        "id": 0,
+        "name": "",
+        "level": 0,
+        "description": "",
+        "value": "",
+        "type": "",
+        "category": "",
+        "subcategory": ""
+    }
+]
 ```
 
 * throws object
@@ -2387,7 +2640,6 @@ Add a new preference to your server
 "error": ""
 ```
 
-[Example](https://raw.githubusercontent.com/ampache/python3-ampache/api5/docs/json-responses/preference_create.json)
 
 ### preference_edit
 
@@ -2401,10 +2653,10 @@ Edit a preference value and apply to all users if allowed
 | 'value'  | mixed   | (string/integer) Preference value                 |       NO |
 | 'all'    | boolean | `0`, `1` apply to all users                       |      YES |
 
-* return object
+* return array
 
 ```JSON
-"success": ""
+"preference": []
 ```
 
 * throws object
@@ -2413,7 +2665,6 @@ Edit a preference value and apply to all users if allowed
 "error": ""
 ```
 
-[Example](https://raw.githubusercontent.com/ampache/python3-ampache/api5/docs/json-responses/preference_edit.json)
 
 ### preference_delete
 
@@ -2437,16 +2688,15 @@ Delete a non-system preference by name
 "error": ""
 ```
 
-[Example](https://raw.githubusercontent.com/ampache/python3-ampache/api5/docs/json-responses/preference_delete.json)
 
 ### get_bookmark
 
 Get the bookmark from it's object_id and object_type.
 
-| Input    | Type   | Description                                      | Optional |
-|----------|--------|--------------------------------------------------|---------:|
-| 'filter' | string | $object_id to find                               |       NO |
-| 'type'   | string | `song`, `video`, `podcast_episode` (object_type) |       NO |
+| Input    | Type   | Description                                                  | Optional |
+|----------|--------|--------------------------------------------------------------|---------:|
+| 'filter' | string | $object_id to find                                           |       NO |
+| 'type'   | string | `bookmark`, `song`, `video`, `podcast_episode` (object_type) |       NO |
 
 * return array
 
@@ -2536,7 +2786,7 @@ Delete an existing bookmark. (if it exists)
 "error": ""
 ```
 
-[Example](https://raw.githubusercontent.com/ampache/python3-ampache/api5/docs/json-responses/bookmark_delete)
+[Example](https://raw.githubusercontent.com/ampache/python3-ampache/api5/docs/json-responses/bookmark_delete.json)
 
 ### deleted_songs
 
@@ -2617,14 +2867,14 @@ Streams a given media file. Takes the file id in parameter with optional max bit
 
 **NOTE** search and playlist will only stream a random object from the list
 
-| Input     | Type    | Description                                                | Optional |
-|-----------|---------|------------------------------------------------------------|---------:|
-| 'id'      | integer | $object_id                                                 |       NO |
-| 'type'    | string  | `song`, `podcast_episode`, `search`, `playlist`            |       NO |
-| 'bitrate' | integer | max bitrate for transcoding in bytes (e.g 192000=192Kb)    |      YES |
-| 'format'  | string  | `mp3`, `ogg`, `raw`, etc (raw returns the original format) |      YES |
-| 'offset'  | integer | Return results starting from this index position           |      YES |
-| 'length'  | boolean | `0`, `1`                                                   |      YES |
+| Input     | Type    | Description                                                                               | Optional |
+|-----------|---------|-------------------------------------------------------------------------------------------|---------:|
+| 'id'      | string  | $object_id                                                                                |       NO |
+| 'type'    | string  | `song`, `podcast_episode`, `podcast`, `search`, `playlist`                                |       NO |
+| 'bitrate' | integer | max bitrate for transcoding in bits per second (e.g. 192000 = 192 kbps)                   |      YES |
+| 'format'  | string  | `mp3`, `ogg`, `raw`, etc (raw returns the original format)                                |      YES |
+| 'offset'  | integer | time offset to start playback from, in seconds                                            |      YES |
+| 'length'  | boolean | `0`, `1` (ask for an estimated Content-Length; unreliable unless the transcode is cached) |      YES |
 
 * return file (HTTP 200 OK)
 * throws (HTTP 400 Bad Request)
@@ -2636,11 +2886,11 @@ Downloads a given media file. set format=raw to download the full file
 
 **NOTE** search and playlist will only download a random object from the list
 
-| Input    | Type    | Description                                                | Optional |
-|----------|---------|------------------------------------------------------------|---------:|
-| 'id'     | integer | $object_id                                                 |       NO |
-| 'type'   | string  | `song`, `podcast_episode`, `search`, `playlist`            |       NO |
-| 'format' | string  | `mp3`, `ogg`, `raw`, etc (raw returns the original format) |      YES |
+| Input    | Type   | Description                                                | Optional |
+|----------|--------|------------------------------------------------------------|---------:|
+| 'id'     | string | $object_id                                                 |       NO |
+| 'type'   | string | `song`, `podcast_episode`, `search`, `playlist`            |       NO |
+| 'format' | string | `mp3`, `ogg`, `raw`, etc (raw returns the original format) |      YES |
 
 * return file (HTTP 200 OK)
 * throws (HTTP 400 Bad Request)
@@ -2650,10 +2900,12 @@ Downloads a given media file. set format=raw to download the full file
 
 Get an art image.
 
-| Input  | Type    | Description                                                | Optional |
-|--------|---------|------------------------------------------------------------|---------:|
-| 'id'   | integer | $object_id                                                 |       NO |
-| 'type' | string  | `song`, `artist`, `album`, `playlist`, `search`, `podcast` |       NO |
+| Input      | Type    | Description                                                | Optional |
+|------------|---------|------------------------------------------------------------|---------:|
+| 'id'       | string  | $object_id                                                 |       NO |
+| 'type'     | string  | `song`, `artist`, `album`, `playlist`, `search`, `podcast` |       NO |
+| 'fallback' | boolean | `0`, `1` (return the default art if the object has none)   |      YES |
+| 'size'     | string  | `original` or a size in `200x200` format                   |      YES |
 
 * return image (HTTP 200 OK)
 * throws (HTTP 400 Bad Request)
@@ -2665,12 +2917,15 @@ Get an art image.
 
 This is for controlling localplay
 
+**ACCESS REQUIRED:** the `localplay_level` configured on the server (Admin by default)
+
 | Input     | Type    | Description                                                                                                               | Optional |
 |-----------|---------|---------------------------------------------------------------------------------------------------------------------------|---------:|
 | 'command' | string  | `next`, `prev`, `stop`, `play`, `pause`, `add`, `volume_up`, `volume_down`, `volume_mute`, `delete_all`, `skip`, `status` |       NO |
 | 'oid'     | integer | $object_id                                                                                                                |      YES |
 | 'type'    | string  | `song`, `video`, `podcast_episode`, `channel`, `broadcast`, `democratic`, `live_stream`                                   |      YES |
 | 'clear'   | boolean | `0`, `1` (Clear the current playlist before adding)                                                                       |      YES |
+| 'track'   | integer | Track number to skip to (use `localplay_songs` to get your track list, starts at 1)                                       |      YES |
 
 * return object
 
@@ -2688,6 +2943,26 @@ This is for controlling localplay
 
 [Example (status)](https://raw.githubusercontent.com/ampache/python3-ampache/api5/docs/json-responses/localplay%20\(status\).json)
 
+### localplay_songs
+
+Get the list of songs in your localplay instance.
+
+**ACCESS REQUIRED:** the `localplay_level` configured on the server (Admin by default)
+
+This method takes no parameters beyond your auth key.
+
+* return array
+
+```JSON
+"localplay_songs": []
+```
+
+* throws object
+
+```JSON
+"error": ""
+```
+
 ### democratic
 
 This is for controlling democratic play (Songs only)
@@ -2698,10 +2973,10 @@ This is for controlling democratic play (Songs only)
   * playlist: Return an array of song items with an additional \<vote>[VOTE COUNT]\</vote> element
   * play: Returns the URL for playing democratic play
 
-| Input    | Type    | Description                          | Optional |
-|----------|---------|--------------------------------------|---------:|
-| 'oid'    | integer | UID of Song object                   |       NO |
-| 'method' | string  | `vote`, `devote`, `playlist`, `play` |       NO |
+| Input    | Type    | Description                                           | Optional |
+|----------|---------|-------------------------------------------------------|---------:|
+| 'oid'    | integer | UID of Song object (required for `vote` and `devote`) |      YES |
+| 'method' | string  | `vote`, `devote`, `playlist`, `play`                  |       NO |
 
 * return object|array
 

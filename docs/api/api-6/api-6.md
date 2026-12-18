@@ -11,11 +11,12 @@ simple XML (and JSON!) documents. This was originally created for use by [Amarok
 but there is no reason it couldn't be used to create other front-ends to the Ampache data.
 
 Access to the API is controlled by the Internal [Access Control Lists](https://ampache.org/docs/configuration/acl).
-Currently all requests are limited to a maximum of 5000 results for performance reasons. To get additional results
-pass offset as an additional parameter.
+Requests return a maximum of 5000 results by default for performance reasons. To get additional results
+pass offset as an additional parameter. A `limit` parameter replaces the default (`limit=none` removes it).
 
 If you have any questions or requests for this API please submit a [Feature Request](https://github.com/ampache/ampache/issues/new?assignees=&labels=&template=feature_request.md&title=%5BFeature+Request%5D).
-All dates in the API calls should be passed as [ISO 8601](http://en.wikipedia.org/wiki/ISO_8601) dates.
+The `add` and `update` filters take [ISO 8601](http://en.wikipedia.org/wiki/ISO_8601) dates (e.g. 2020-09-16).
+All other timestamps (the handshake `timestamp`, the `date` of `record_play`, `scrobble` and `flag`, `since`) are UNIX time.
 
 ## News
 
@@ -99,6 +100,40 @@ The `auth` parameter does not need to be sent with your URL. We will check your 
 GET https://demo.ampache.dev/server/json.server.php?action=handshake&version=6.0.0 HTTP/1.1
 Authorization: Bearer 000111112233334444455556667777788888899aaaaabbbbcccccdddeeeeeeff
 ```
+
+### Handshake examples
+
+Ampache expects a `SHA256(TIME+SHA256(PASSWORD))` passphrase. The shell below builds one and sends the handshake as a POST so the passphrase stays out of the URL.
+
+```bash
+TIME=$(date +%s)
+KEY=$(printf '%s' 'mypassword' | sha256sum | cut -d' ' -f1)
+PASSPHRASE=$(printf '%s%s' "$TIME" "$KEY" | sha256sum | cut -d' ' -f1)
+curl -s -X POST 'http://localhost/ampache/server/json.server.php' \
+  --data-urlencode 'action=handshake' \
+  --data-urlencode "auth=$PASSPHRASE" \
+  --data-urlencode "timestamp=$TIME" \
+  --data-urlencode 'user=myuser' \
+  --data-urlencode 'version=6.0.0'
+```
+
+Using an API key instead (no `user` or `timestamp` needed)
+
+```bash
+curl -s -X POST 'http://localhost/ampache/server/json.server.php' \
+  --data-urlencode 'action=handshake' \
+  --data-urlencode 'auth=MY_API_KEY' \
+  --data-urlencode 'version=6.0.0'
+```
+
+Then use the returned `auth` value in a header on every other call
+
+```bash
+curl -s -H 'Authorization: Bearer AUTHENTICATION_TOKEN' \
+  'http://localhost/ampache/server/json.server.php?action=songs&limit=10'
+```
+
+POST bodies are sent as `application/x-www-form-urlencoded` (`curl -d` / `--data-urlencode`); this works on every server that serves API6.
 
 ### Other handshake-related stuff
 
@@ -202,7 +237,7 @@ For JSON
 }
 ```
 
-All future interactions with the Ampache API must include the `AUTHENTICATION_TOKEN` as a `GET` variable named `auth`.
+All future interactions with the Ampache API must include the `AUTHENTICATION_TOKEN` (the `auth` value from the handshake). Send it in an `Authorization: Bearer AUTHENTICATION_TOKEN` header, in a POST body, or as a query string variable named `auth`. The query string is deprecated for privacy reasons (it ends up in server logs) but is still accepted.
 
 ## Methods
 
@@ -325,6 +360,10 @@ All Data methods return HTTP 200 responses
 * share_create
 * share_delete
 * share_edit
+* smartlists **Ampache 6.3.0+**
+* smartlist **Ampache 6.4.0+**
+* smartlist_songs **Ampache 6.4.0+**
+* smartlist_delete
 * songs
 * song
 * song_delete
@@ -352,17 +391,13 @@ All Data methods return HTTP 200 responses
 
 ### Binary Data Methods
 
-All binary methods will not return XML/JSON responses. they will either return the requested file/data or an HTTP error code.
+All binary methods will not return XML/JSON responses. A successful call returns the requested file/data.
+
+`stream` and `download` do not send the file themselves. They answer with a `302` redirect to the `/play/` url for the object, so your HTTP client must follow redirects. A bad request (missing `id`/`type`, object not found) is reported as a normal API error in the body with HTTP 200. `get_art` returns the image directly; a missing image is an empty `404` and a bad `type` is an error in the body.
 
 For information about about how playback works and what a client can expect from Ampache check out [API Media Methods](https://ampache.org/api/api-media-methods)
 
-@return (HTTP 200 OK)
-
-@throws (HTTP 400 Bad Request)
-
-@throws (HTTP 404 Not Found)
-
-@throws (HTTP 416 Range Not Satisfiable)
+The `/play/` url that `stream` and `download` redirect to can also answer with HTTP 400, 404 or 416 (Range Not Satisfiable).
 
 * download
 * get_art
@@ -395,13 +430,13 @@ For the purpose of this example the Ampache host is 'localhost' and the path to 
 XML
 
 ```URL
-http://localhost/ampache/server/xml.server.php?action=tags&auth=1234567890123456789012345678901&filter=Rock
+http://localhost/ampache/server/xml.server.php?action=genres&auth=1234567890123456789012345678901&filter=Rock
 ```
 
 JSON
 
 ```URL
-http://localhost/ampache/server/json.server.php?action=tags&auth=1234567890123456789012345678901&filter=Rock
+http://localhost/ampache/server/json.server.php?action=genres&auth=1234567890123456789012345678901&filter=Rock
 ```
 
 ### Requesting all song titles, with an offset of 5000
@@ -417,3 +452,29 @@ JSON
 ```URL
 http://localhost/ampache/server/json.server.php?action=songs&auth=12345678901234567890123456789012&offset=5000
 ```
+
+### Streaming, downloading and art
+
+`stream` and `download` redirect to the play url, so tell curl to follow it (`-L`) and write the file out
+
+```bash
+curl -L -o song.mp3 -H 'Authorization: Bearer AUTHENTICATION_TOKEN' \
+  'http://localhost/ampache/server/json.server.php?action=stream&type=song&id=123'
+```
+
+`get_art` returns the image itself
+
+```bash
+curl -o art.jpg -H 'Authorization: Bearer AUTHENTICATION_TOKEN' \
+  'http://localhost/ampache/server/json.server.php?action=get_art&type=album&id=45&size=300x300'
+```
+
+## REST paths and the OpenAPI spec
+
+API6 can also be called with REST style paths: `{ampacheURL}/rest/6/{json|xml}/{resource}`. The path is mapped to the same methods as above and the HTTP verb picks the action (`DELETE` adds `_delete`, `PATCH` adds `_edit`, `PUT` adds `_create`).
+
+```bash
+curl -s -H 'Authorization: Bearer AUTHENTICATION_TOKEN' 'http://localhost/ampache/rest/6/json/albums/45/songs'
+```
+
+The full list of REST paths, parameters and response schemas for API6 is in the [OpenAPI 6 specification](https://ampache.org/openapi-6.json). As with the plain API, API6 REST calls always return HTTP 200 and report errors in the body.

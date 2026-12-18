@@ -92,7 +92,7 @@ Debate resolved. Ampache 5.0.0 will rename Tag and remove the old genre variable
 ### Remove spaces from advanced_search rule names. (Backwards compatible with old names)
 
 These rules have been changed to make sure everything has no spaces.
-The backward compatible names will be removed in Ampache 5.0.0
+Use the new names; the old names with spaces are no longer used by the search rules
 
 * 'has image' => 'has_image'
 * 'image height' => 'image_height'

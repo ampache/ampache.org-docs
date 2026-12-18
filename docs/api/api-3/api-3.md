@@ -14,7 +14,10 @@ API3 is XML only and will not be updated to support JSON responses.
 
 * 5.2.0-release+
 * 6.x.x+
-* develop
+* 7.x.x+
+* 8.x.x+
+
+API3 is served by Ampache 7 and Ampache 8. It must be enabled for the user (the `api_enable_3` preference); if it is disabled the request is moved up to the next enabled API version. Requesting API3 with the JSON server also returns a newer version, not an API3 error.
 
 Ampache Provides an API for pulling out it's meta data in the form of simple XML documents. This was originally created for use by [Amarok](http://amarok.kde.org/), but there is no reason it couldn't be used to create other front-ends to the Ampache data. Access to the API is controlled by the Internal [Access Control Lists](/docs/configuration/acl). The KEY defined in the ACL is the passphrase that must be used to establish an API session. Currently all requests are limited to a maximum of 5000 results for performance reasons. To get additional results pass offset as an additional parameter.
 If you have any questions or requests for this API please submit a [Feature Request](https://github.com/ampache/ampache/issues?state=closed). All dates in the API calls should be passed as [ISO 8601](http://en.wikipedia.org/wiki/ISO_8601) dates.
@@ -31,7 +34,7 @@ The handshake is a combination of the following three things
 * Timestamp
 * Username
 
-The key that must be passed to Ampache is `SHA256(TIME+KEY)` where `KEY` is `SHA256('PASSWORD')`. Below is a PHP example
+The key that must be passed to Ampache is `SHA256(TIME+KEY)` where `KEY` is `SHA256('PASSWORD')`. `TIME` must be within 30 minutes of the server time. Below is a PHP example
 
 ```PHP
 $time = time();
@@ -45,30 +48,41 @@ Once you've generated the encoded passphrase, you can call the following URL (lo
 http://localhost/ampache/server/xml.server.php?action=handshake&auth=PASSPHRASE&timestamp=TIME&version=390001&user=USER
 ```
 
+The same request using curl (the passphrase is built in the shell)
+
+```bash
+TIME=$(date +%s)
+KEY=$(printf '%s' 'mypassword' | sha256sum | cut -d' ' -f1)
+PASSPHRASE=$(printf '%s%s' "$TIME" "$KEY" | sha256sum | cut -d' ' -f1)
+curl "http://localhost/ampache/server/xml.server.php?action=handshake&auth=$PASSPHRASE&timestamp=$TIME&version=390001&user=myuser"
+```
+
+The `version` must be `350001` or higher.
+
 ### Api Key
 
-The key that must be passed to Ampache is the API Key generated for a specific user (none by default, only the administrator can generate one). Then call the following URL (localhost/ampache is the location of your Ampache installation):
+The key that must be passed to Ampache is the API Key generated for a specific user (none by default; an administrator generates it from the user's edit page in the web UI, or with `admin:updateUser --apikey` on the command line). Then call the following URL (localhost/ampache is the location of your Ampache installation):
 
 ```URL
 http://localhost/ampache/server/xml.server.php?action=handshake&auth=API_KEY&version=390001
 ```
 
-If you are using Ampache 4.0.0 and higher; the key can be passed to Ampache using `SHA256(USER+KEY)` where `KEY` is `SHA256('APIKEY')`. Below is a PHP example
-
-```PHP
-$user = 'username';
-$key = hash('sha256', 'myapikey');
-$passphrase = hash('sha256', $user . $key);
-```
+Send the API key as `auth` without a `user` parameter. The key can also be sent hashed, as `SHA256(USER+KEY)` where `KEY` is `SHA256('APIKEY')`, still with no `user` parameter.
 
 ## HTTP Header Authentication
 
-Ampache supports sending your auth parameter to the server using a Bearer Token.
+Ampache supports sending your auth parameter to the server using a Bearer Token. Passing `auth` in the query string still works, but it is deprecated because the token ends up in server logs and URLs.
 
 ```text
-GET https://demo.ampache.dev/server/json.server.php?action=handshake&version=6.0.0 HTTP/1.1
+GET https://demo.ampache.dev/server/xml.server.php?action=handshake&version=390001 HTTP/1.1
 Authorization: Bearer 000111112233334444455556667777788888899aaaaabbbbcccccdddeeeeeeff
 ```
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" "http://localhost/ampache/server/xml.server.php?action=songs&limit=10"
+```
+
+`Authorization: ApiKey <token>` and a plain `auth: <token>` header are also accepted. The query-string `auth` parameter can be sent as GET or POST.
 
 ### Other handshake-related stuff
 
@@ -121,7 +135,11 @@ For XML
 </root>
 ```
 
-All future interactions with the Ampache API must include the `AUTHENTICATION_TOKEN` as a `GET` variable named `auth`.
+All future interactions with the Ampache API must include the `AUTHENTICATION_TOKEN` as the `auth` parameter (or in a header, see above). `session_expire` is `0` when the server uses perpetual API sessions.
+
+If the session is missing or expired the server answers `401` ("Session Expired"). See [Errors](/api/api-3/api-errors).
+
+API3 has no `stream`, `download` or `get_art` methods. Use the `url` and `art` elements returned with each song, album and artist; they can be fetched directly.
 
 ## Methods
 
@@ -148,14 +166,15 @@ For more in depth information regarding the different api servers you can view t
 * albums
 * album
 * album_songs
-* tags
-* tag
+* tags (also `genres`)
+* tag (also `genre`)
 * tag_artists
 * tag_albums
 * tag_songs
 * songs
 * song
 * advanced_search
+* search (alias of advanced_search)
 * stats
 * playlists
 * playlist

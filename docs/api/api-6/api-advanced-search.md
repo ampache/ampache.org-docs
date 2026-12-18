@@ -36,15 +36,15 @@ This is passed as a type argument and will only return this object in results
 
 @param array $input
 
-| Input    | Type    | Description                                                                                            | Optional |
-|----------|---------|--------------------------------------------------------------------------------------------------------|---------:|
-| operator | string  | and, or (whether to match one rule or all)                                                             |       NO |
-| rule_*   | array   | [`rule_1`, `rule_1_operator`, `rule_1_input`]                                                          |       NO |
-| rule_*   | array   | [`rule_2`, `rule_2_operator`, `rule_2_input`], [etc]                                                   |      YES |
-| type     | string  | `song`, `album`, `artist`, `label`, `playlist`, `podcast`, `podcast_episode`, `genre`, `user`, `video` |       NO |
-| random   | boolean | `0`, `1` (random order of results; default to 0)                                                       |      YES |
-| offset   | integer |                                                                                                        |      YES |
-| limit'   | integer |                                                                                                        |      YES |
+| Input    | Type    | Description                                                                                                                                             | Optional |
+|----------|---------|---------------------------------------------------------------------------------------------------------------------------------------------------------|---------:|
+| operator | string  | and, or (whether to match one rule or all; default: and)                                                                                                |      YES |
+| rule_*   | array   | [`rule_1`, `rule_1_operator`, `rule_1_input`]                                                                                                           |       NO |
+| rule_*   | array   | [`rule_2`, `rule_2_operator`, `rule_2_input`], [etc]                                                                                                    |      YES |
+| type     | string  | `song`, `album`, `artist`, `song_artist`, `album_artist`, `label`, `playlist`, `podcast`, `podcast_episode`, `genre`, `user`, `video` (default: `song`) |      YES |
+| random   | boolean | `0`, `1` (random order of results; default to 0)                                                                                                        |      YES |
+| offset   | integer | Return results starting from this index position                                                                                                        |      YES |
+| limit    | integer | Maximum number of results to return                                                                                                                     |      YES |
 
 ## Using advanced_search
 
@@ -67,99 +67,113 @@ Select the type of search based on the type of data you are searching for. (song
 
 Searching 'anywhere' searches song title, song filename, song genre, album title, artist title, label title and song comment
 
-| Base Rules            | Title                                   | Operator Type     |                              Valid Types                              |
-|-----------------------|-----------------------------------------|-------------------|:---------------------------------------------------------------------:|
-| anywhere              | Any searchable text                     | text              |                                 song                                  |
-| none                  | Empty / No rule search                  | is_true           |                                 song                                  |
-| title                 | Title / Name                            | text              | song, album, artist, label, playlist, podcast, podcast_episode, genre |
-| name                  | (*Alias of title)                       |                   |                                                                       |
-| song                  | Song Title                              | text              |                          song, album, artist                          |
-| song_title            | (*Alias of song)                        |                   |                                                                       |
-| album                 | Album Title                             | text              |                          song, album, artist                          |
-| album_title           | (*Alias of album)                       |                   |                                                                       |
-| artist                | Artist                                  | text              |                          song, album, artist                          |
-| artist_title          | (*Alias of artist)                      |                   |                                                                       |
-| podcast               | Podcast                                 | text              |                            podcast_episode                            |
-| podcast_title         | (*Alias of podcast)                     |                   |                                                                       |
-| podcast_episode       | Podcast Episode                         | text              |                                podcast                                |
-| podcast_episode_title | (*Alias of podcast_episode)             |                   |                                                                       |
-| album_artist          | Album Artist                            | text              |                              song, album                              |
-| album_artist_title    | (*Alias of album_artist)                |                   |                                                                       |
-| song_artist           | Song Artist                             | text              |                              song, album                              |
-| song_artist_title     | (*Alias of song_artist)                 |                   |                                                                       |
-| composer              | Composer                                | text              |                                 song                                  |
-| track                 | Track                                   | numeric           |                                 song                                  |
-| year                  | Year                                    | numeric           |                              song, album                              |
-| original_year         | Original Year                           | numeric           |                                 album                                 |
-| username              | Username                                | text              |                                 user                                  |
-| summary               | Summary                                 | text              |                                artist                                 |
-| yearformed            | Year Formed                             | numeric           |                                artist                                 |
-| placeformed           | Place Formed                            | text              |                                artist                                 |
-| release_type          | Release Type                            | text              |                                 album                                 |
-| release_status        | Release Status                          | text              |                                 album                                 |
-| barcode               | Barcode                                 | text              |                                 album                                 |
-| catalog_number        | Catalog Number                          | text              |                                 album                                 |
-| version               | Release Version                         | text              |                                 album                                 |
-| release_comment       | (*Alias of version)                     |                   |                                                                       |
-| subtitle              | (*Alias of version)                     |                   |                                                                       |
-| album_count           | Album Count                             | numeric           |                             artist, genre                             |
-| artist_count          | Artist Count                            | numeric           |                             artist, genre                             |
-| song_count            | Song Count                              | numeric           |                         album, artist, genre                          |
-| disk_count            | Disk Count                              | numeric           |                                 album                                 |
-| episode_count         | Episode Count                           | numeric           |                               podcasts                                |
-| time                  | Length (in minutes)                     | numeric           |             song, album, artist, podcast, podcast_episode             |
-| label                 | Label                                   | text              |                                 song                                  |
-| comment               | Comment                                 | text              |                                 song                                  |
-| lyrics                | Lyrics                                  | text              |                                 song                                  |
-| type                  | Playlist Type (private, public)         | boolean_numeric   |                               playlist                                |
-| state                 | File state (completed, pending skipped) | boolean_numeric   |                       podcast, podcast_episode                        |
-| status                | (*Alias of state)                       |                   |                                                                       |
-| category              | Category                                | text              |                                 label                                 |
+**NOTE** Some rules only exist when the matching server setting is enabled: the rating, favorite, `other_user*` and `weight_*` rules need `ratings`, `license` and `no_license` need `licensing`, `video_count` needs `video`, `metadata` needs `enable_custom_metadata`, `waveform` is hidden when `album_art_store_disk` is enabled, and `playlist` and `smartplaylist` are only offered when playlists exist.
 
-| Rating Rules      | Title                 | Operator Type     |                              Valid Types                              |
-|-------------------|-----------------------|-------------------|:---------------------------------------------------------------------:|
-| myrating          | My Rating             | numeric           |                          song, album, artist                          |
-| rating            | Rating (Average)      | numeric           |                          song, album, artist                          |
-| albumrating       | My Rating (Album)     | numeric           |                             song, artist                              |
-| artistrating      | My Rating (Artist)    | numeric           |                              song, album                              |
-| songrating        | My Rating (Song)      | numeric           |                             album, artist                             |
-| my_flagged_song   | My Favorite Songs     | boolean           |         song, album, artist, podcast, podcast_episode, video          |
-| my_flagged_album  | My Favorite Albums    | boolean           |         song, album, artist, podcast, podcast_episode, video          |
-| my_flagged_artist | My Favorite Artists   | boolean           |         song, album, artist, podcast, podcast_episode, video          |
-| favorite          | Favorites             | text              |                          song, album, artist                          |
-| favorite_album    | Favorites (Album)     | text              |                                 song                                  |
-| favorite_artist   | Favorites (Artist)    | text              |                                 song                                  |
-| other_user        | Another User          | user_numeric      |                          song, album, artist                          |
-| other_user_album  | Another User (Album)  | user_numeric      |                                 song                                  |
-| other_user_artist | Another User (Artist) | user_numeric      |                                 song                                  |
+| Base Rules            | Title                                   | Operator Type   | Valid Types                                                           |
+|-----------------------|-----------------------------------------|-----------------|:---------------------------------------------------------------------:|
+| anywhere              | Any searchable text                     | text            | song                                                                  |
+| none                  | Empty / No rule search                  | is_true         | song                                                                  |
+| title                 | Title / Name                            | text            | song, album, artist, label, playlist, podcast, podcast_episode, genre |
+| name                  | (*Alias of title)                       |                 |                                                                       |
+| song                  | Song Title                              | text            | album, artist                                                         |
+| song_title            | (*Alias of song)                        |                 |                                                                       |
+| album                 | Album Title                             | text            | song, artist                                                          |
+| album_title           | (*Alias of album)                       |                 |                                                                       |
+| artist                | Artist                                  | text            | song, album, artist                                                   |
+| artist_title          | (*Alias of artist)                      |                 |                                                                       |
+| podcast               | Podcast                                 | text            | podcast_episode                                                       |
+| podcast_title         | (*Alias of podcast)                     |                 |                                                                       |
+| podcast_episode       | Podcast Episode                         | text            | podcast                                                               |
+| podcast_episode_title | (*Alias of podcast_episode)             |                 |                                                                       |
+| album_artist          | Album Artist                            | text            | song, album                                                           |
+| album_artist_title    | (*Alias of album_artist)                |                 |                                                                       |
+| song_artist           | Song Artist                             | text            | song, album                                                           |
+| song_artist_title     | (*Alias of song_artist)                 |                 |                                                                       |
+| composer              | Composer                                | text            | song                                                                  |
+| track                 | Track                                   | numeric         | song                                                                  |
+| year                  | Year                                    | numeric         | song, album                                                           |
+| original_year         | Original Year                           | numeric         | album                                                                 |
+| username              | Username                                | text            | user                                                                  |
+| summary               | Summary                                 | text            | artist                                                                |
+| yearformed            | Year Formed                             | numeric         | artist                                                                |
+| placeformed           | Place Formed                            | text            | artist                                                                |
+| release_type          | Release Type                            | text            | album                                                                 |
+| release_status        | Release Status                          | text            | album                                                                 |
+| barcode               | Barcode                                 | text            | album                                                                 |
+| catalog_number        | Catalog Number                          | text            | album                                                                 |
+| version               | Release Version                         | text            | album                                                                 |
+| release_comment       | (*Alias of version)                     |                 |                                                                       |
+| subtitle              | (*Alias of version)                     |                 |                                                                       |
+| album_count           | Album Count                             | numeric         | artist, genre                                                         |
+| artist_count          | Artist Count                            | numeric         | genre                                                                 |
+| song_count            | Song Count                              | numeric         | album, artist, genre                                                  |
+| video_count           | Video Count                             | numeric         | genre                                                                 |
+| disk_count            | Disk Count                              | numeric         | album                                                                 |
+| episode_count         | Episode Count                           | numeric         | podcast                                                               |
+| time                  | Length (in minutes)                     | numeric         | song, album, artist, podcast, podcast_episode                         |
+| label                 | Label                                   | text            | song                                                                  |
+| comment               | Comment                                 | text            | song                                                                  |
+| lyrics                | Lyrics                                  | text            | song                                                                  |
+| type                  | Playlist Type (private, public)         | boolean_numeric | playlist                                                              |
+| state                 | File state (completed, pending skipped) | boolean_numeric | podcast, podcast_episode                                              |
+| status                | (*Alias of state)                       |                 |                                                                       |
+| category              | Category                                | text            | label                                                                 |
+| id                    | Database ID                             | numeric         | song, album, artist, label, playlist, podcast, podcast_episode        |
+| owner                 | Playlist Owner                          | user_numeric    | playlist                                                              |
 
-| Play History              | Title                     | Operator Type     |                  Valid Types                  |
-|---------------------------|---------------------------|-------------------|:---------------------------------------------:|
-| played_times              | # Played                  | numeric           | song, album, artist, podcast, podcast_episode |
-| skipped_times             | # Skipped                 | numeric           | song, album, artist, podcast, podcast_episode |
-| played_or_skipped_times   | # Skipped                 | numeric           | song, album, artist, podcast, podcast_episode |
-| play_skip_ratio           | Played/Skipped ratio      | numeric           |        song, podcast, podcast_episode         |
-| last_play                 | My Last Play              | days              | song, album, artist, podcast, podcast_episode |
-| last_skip                 | My Last Skip              | days              | song, album, artist, podcast, podcast_episode |
-| last_play_or_skip         | My Last Play OR skip      | days              | song, album, artist, podcast, podcast_episode |
-| played                    | Played                    | boolean           | song, album, artist, podcast, podcast_episode |
-| myplayed                  | Played by Me              | boolean           | song, album, artist, podcast, podcast_episode |
-| myplayedalbum             | Played by Me (Album)      | boolean           |                     song                      |
-| myplayedartist            | Played by Me (Artist)     | boolean           |                  song, album                  |
-| myplayed_times            | # Played by Me            | numeric           | song, album, artist, podcast, podcast_episode |
-| myskipped_times           | # Skipped by Me           | numeric           | song, album, artist, podcast, podcast_episode |
-| myplayed_or_skipped_times | # Played or Skipped by Me | numeric           | song, album, artist, podcast, podcast_episode |
-| recent_played             | Recently Played           | numeric_limit     |              song, album, artist              |
+| Rating Rules               | Title                            | Operator Type | Valid Types                                   |
+|----------------------------|----------------------------------|---------------|:---------------------------------------------:|
+| myrating                   | My Rating                        | numeric       | song, album, artist, podcast, podcast_episode |
+| rating                     | Rating (Average)                 | numeric       | song, album, artist, podcast, podcast_episode |
+| albumrating                | My Rating (Album)                | numeric       | song, artist                                  |
+| artistrating               | My Rating (Artist)               | numeric       | song, album                                   |
+| songrating                 | My Rating (Song)                 | numeric       | album, artist                                 |
+| podcastrating              | My Rating (Podcast)              | numeric       | podcast, podcast_episode                      |
+| podcast_episoderating      | My Rating (Podcast Episode)      | numeric       | podcast, podcast_episode                      |
+| my_flagged_song            | My Favorite Songs                | boolean       | song, album, artist                           |
+| my_flagged_album           | My Favorite Albums               | boolean       | song, album, artist                           |
+| my_flagged_artist          | My Favorite Artists              | boolean       | song, album, artist                           |
+| my_flagged_podcast         | My Favorite Podcasts             | boolean       | podcast, podcast_episode                      |
+| my_flagged_podcast_episode | My Favorite Podcast Episodes     | boolean       | podcast, podcast_episode                      |
+| favorite                   | Favorites                        | text          | song, album, artist, podcast, podcast_episode |
+| favorite_album             | Favorites (Album)                | text          | song                                          |
+| favorite_artist            | Favorites (Artist)               | text          | song                                          |
+| other_user                 | Another User                     | user_numeric  | song, album, artist, podcast, podcast_episode |
+| other_user_album           | Another User (Album)             | user_numeric  | song                                          |
+| other_user_artist          | Another User (Artist)            | user_numeric  | song                                          |
+| weight_song                | Song popularity score            | numeric       | song, album, artist                           |
+| weight_album               | Album popularity score           | numeric       | song, album, artist                           |
+| weight_artist              | Artist popularity score          | numeric       | song, album, artist                           |
+| weight_podcast             | Podcast popularity score         | numeric       | podcast, podcast_episode                      |
+| weight_podcast_episode     | Podcast Episode popularity score | numeric       | podcast, podcast_episode                      |
 
-| Genre Rules        | Title                          | Operator Type |     Valid Types     |
+| Play History              | Title                     | Operator Type | Valid Types                                   |
+|---------------------------|---------------------------|---------------|:---------------------------------------------:|
+| played_times              | # Played                  | numeric       | song, album, artist, podcast, podcast_episode |
+| skipped_times             | # Skipped                 | numeric       | song, album, artist, podcast, podcast_episode |
+| played_or_skipped_times   | # Skipped                 | numeric       | song, album, artist, podcast, podcast_episode |
+| play_skip_ratio           | Played/Skipped ratio      | numeric       | song                                          |
+| last_play                 | My Last Play              | days          | song, album, artist, podcast, podcast_episode |
+| last_skip                 | My Last Skip              | days          | song, album, artist, podcast, podcast_episode |
+| last_play_or_skip         | My Last Play OR skip      | days          | song, album, artist, podcast, podcast_episode |
+| played                    | Played                    | boolean       | song, album, artist, podcast, podcast_episode |
+| myplayed                  | Played by Me              | boolean       | song, album, artist, podcast, podcast_episode |
+| myplayedalbum             | Played by Me (Album)      | boolean       | song                                          |
+| myplayedartist            | Played by Me (Artist)     | boolean       | song, album                                   |
+| myplayed_times            | # Played by Me            | numeric       | song, album, artist, podcast, podcast_episode |
+| myskipped_times           | # Skipped by Me           | numeric       | song, album, artist, podcast, podcast_episode |
+| myplayed_or_skipped_times | # Played or Skipped by Me | numeric       | song, album, artist, podcast, podcast_episode |
+| recent_played             | Recently Played           | numeric_limit | song, album, artist, podcast, podcast_episode |
+
+| Genre Rules        | Title                          | Operator Type | Valid Types         |
 |--------------------|--------------------------------|---------------|:-------------------:|
 | genre              | Genre                          | tags          | song, album, artist |
 | tag                | (*Alias of genre)              |               |                     |
-| album_genre        | Album Genre                    | tags          |     song, album     |
+| album_genre        | Album Genre                    | tags          | song                |
 | album_tag          | (*Alias of album_genre)        |               |                     |
-| artist_genre       | Artist Genre                   | tags          |    song, artist     |
+| artist_genre       | Artist Genre                   | tags          | song                |
 | artist_tag         | (*Alias of artist_genre)       |               |                     |
-| song_genre         | Song Genre                     | tags          | song, album, artist |
+| song_genre         | Song Genre                     | tags          | album, artist       |
 | song_tag           | (*Alias of song_genre)         |               |                     |
 | no_genre           | No Genre                       | is_true       | song, album, artist |
 | no_tag             | (*Alias of no_genre)           |               |                     |
@@ -167,43 +181,43 @@ Searching 'anywhere' searches song title, song filename, song genre, album title
 | genre_count_album  | Genres with a count of Albums  | numeric       | song, album, artist |
 | genre_count_artist | Genres with a count of Artists | numeric       | song, album, artist |
 
-| Playlist Rules | Title          | Operator Type     |     Valid Types     |
+| Playlist Rules | Title          | Operator Type     | Valid Types         |
 |----------------|----------------|-------------------|:-------------------:|
-| playlist       | Playlist       | boolean_numeric   | song, album, artist |
-| smartplaylist  | Smart Playlist | boolean_subsearch |     song, album     |
+| playlist       | Playlist       | boolean_subsearch | song, album, artist |
+| smartplaylist  | Smart Playlist | boolean_subsearch | song, album         |
 | playlist_name  | Playlist Name  | text              | song, album, artist |
 
-| File Data                | Title                               | Operator Type    |                     Valid Types                      |
+| File Data                | Title                               | Operator Type    | Valid Types                                          |
 |--------------------------|-------------------------------------|------------------|:----------------------------------------------------:|
-| file                     | Filename                            | text             | song, album, artist, video, podcast, podcast_episode |
-| bitrate                  | Bitrate                             | numeric          |                         song                         |
-| added                    | Added                               | date             |            song, podcast, podcast_episode            |
-| updated                  | Updated                             | date             |                         song                         |
-| pubdate                  | Publication Date                    | date             |               podcast, podcast_episode               |
-| license                  | Music License                       | boolean_numeric  |                         song                         |
-| no_license               | No License                          | is_true          |                         song                         |
-| recent_added             | Recently Added                      | numeric_limit    |                     song, album                      |
-| recent_updated           | Recently Updated                    | numeric_limit    |                         song                         |
-| days_added               | Added                               | days             |    song, album, artist, podcast, podcast_episode     |
-| days_updated             | Updated                             | days             |    song, album, artist, podcast, podcast_episode     |
-| possible_duplicate       | Possible Duplicate                  | is_true          |                 song, album, artist                  |
-| duplicate_tracks         | Duplicate Album Tracks              | is_true          |                     song, album                      |
-| duplicate_mbid_group     | Duplicate MusicBrainz Release Group | is_true          |                        album                         |
-| possible_duplicate_album | Possible Duplicate Albums           | is_true          |                 song, album, artist                  |
-| orphaned_album           | Orphaned Album                      | is_true          |                         song                         |
-| catalog                  | Catalog                             | boolean_numeric  |                 song, album, artist                  |
-| has_image                | Local Image                         | boolean          |                    album, artist                     |
-| image_height             | Image Height                        | numeric          |                    album, artist                     |
-| image_width              | Image Width                         | numeric          |                    album, artist                     |
-| metadata                 | Metadata                            | metadata (mixed) |                         song                         |
-| waveform                 | Song has a saved waveform           | boolean          |                         song                         |
+| file                     | Filename                            | text             | song, album, artist, podcast, podcast_episode, video |
+| bitrate                  | Bitrate                             | numeric          | song                                                 |
+| added                    | Added                               | date             | song, album, podcast, podcast_episode                |
+| updated                  | Updated                             | date             | song, album, podcast, podcast_episode                |
+| pubdate                  | Publication Date                    | date             | podcast, podcast_episode                             |
+| license                  | Music License                       | boolean_numeric  | song                                                 |
+| no_license               | No License                          | is_true          | song                                                 |
+| recent_added             | Recently Added                      | numeric_limit    | song, album                                          |
+| recent_updated           | Recently Updated                    | numeric_limit    | song                                                 |
+| days_added               | Added                               | days             | song, album, artist, podcast, podcast_episode        |
+| days_updated             | Updated                             | days             | song, podcast, podcast_episode                       |
+| possible_duplicate       | Possible Duplicate                  | is_true          | song, album, artist                                  |
+| duplicate_tracks         | Duplicate Album Tracks              | is_true          | song, album                                          |
+| duplicate_mbid_group     | Duplicate MusicBrainz Release Group | is_true          | album                                                |
+| possible_duplicate_album | Possible Duplicate Albums           | is_true          | song, artist                                         |
+| orphaned_album           | Orphaned Album                      | is_true          | song                                                 |
+| catalog                  | Catalog                             | boolean_numeric  | song, album, artist                                  |
+| has_image                | Local Image                         | boolean          | album, artist                                        |
+| image_height             | Image Height                        | numeric          | album, artist                                        |
+| image_width              | Image Width                         | numeric          | album, artist                                        |
+| metadata                 | Metadata                            | metadata (mixed) | song                                                 |
+| waveform                 | Song has a saved waveform           | boolean          | song                                                 |
 
-| Musicbrainz | Title                   | Operator Type |     Valid Types     |
+| Musicbrainz | Title                   | Operator Type | Valid Types         |
 |-------------|-------------------------|---------------|:-------------------:|
 | mbid        | MusicBrainz ID          | text          | song, album, artist |
-| mbid_album  | MusicBrainz ID (Album)  | text          | song, album, artist |
-| mbid_artist | MusicBrainz ID (Artist) | text          | song, album, artist |
-| mbid_song   | MusicBrainz ID (Song)   | text          | song, album, artist |
+| mbid_album  | MusicBrainz ID (Album)  | text          | song, artist        |
+| mbid_artist | MusicBrainz ID (Artist) | text          | song, album         |
+| mbid_song   | MusicBrainz ID (Song)   | text          | album, artist       |
 
 ### Available operator values
 
@@ -211,18 +225,22 @@ Select your operator (integer only!) based on the type or your selected search
 
 **NOTE** with the numeric_limit and is_true operators the operator is ignored, but still required
 
+**NOTE** `user_numeric` rules (`other_user*`) also accept `6` (has not rated).
+
+**NOTE** `boolean_numeric` and `boolean_subsearch` rules use `0` for "is" and `1` for "is not" (not "is true" and "is false").
+
 | rule_1_operator | text / tags                       | numeric / user_numeric                       | date   | boolean, boolean_numeric, boolean_subsearch, days |
 |:---------------:|-----------------------------------|----------------------------------------------|--------|---------------------------------------------------|
-|        0        | contains                          | is greater than or equal to / has loved      | before | is true / before (x) days ago                     |
-|        1        | does not contain                  | is less than or equal to / has rated 5 stars | after  | is false / after (x) days ago                     |
-|        2        | starts with                       | equals / has rated 4 stars                   |        |                                                   |
-|        3        | ends with                         | does not equal / has rated 3 stars           |        |                                                   |
-|        4        | is                                | is greater than / has rated 2 stars          |        |                                                   |
-|        5        | is not                            | is less than / has rated 1 stars             |        |                                                   |
-|  6 (Text Only)  | sounds like                       |                                              |        |                                                   |
-|  7 (Text Only)  | does not sound like               |                                              |        |                                                   |
-|  8 (Text Only)  | matches regular expression        |                                              |        |                                                   |
-|  9 (Text Only)  | does not match regular expression |                                              |        |                                                   |
+| 0               | contains                          | is greater than or equal to / has loved      | before | is true / before (x) days ago                     |
+| 1               | does not contain                  | is less than or equal to / has rated 5 stars | after  | is false / after (x) days ago                     |
+| 2               | starts with                       | equals / has rated 4 stars                   |        |                                                   |
+| 3               | ends with                         | does not equal / has rated 3 stars           |        |                                                   |
+| 4               | is                                | is greater than / has rated 2 stars          |        |                                                   |
+| 5               | is not                            | is less than / has rated 1 stars             |        |                                                   |
+| 6 (Text Only)   | sounds like                       |                                              |        |                                                   |
+| 7 (Text Only)   | does not sound like               |                                              |        |                                                   |
+| 8 (Text Only)   | matches regular expression        |                                              |        |                                                   |
+| 9 (Text Only)   | does not match regular expression |                                              |        |                                                   |
 
 Send the correct input based on the type of search.
 
@@ -242,22 +260,22 @@ Currently there is not a simple way to identify what metadata types you have sav
 
 | rule_1_operator | Metadata                          |
 |:---------------:|-----------------------------------|
-|        0        | contains                          |
-|        1        | does not contain                  |
-|        2        | starts with                       |
-|        3        | ends with                         |
-|        4        | is                                |
-|        5        | is not                            |
-|  6 (Text Only)  | sounds like                       |
-|  7 (Text Only)  | does not sound like               |
-|  8 (Text Only)  | matches regular expression        |
-|  9 (Text Only)  | does not match regular expression |
-|       10        | is greater than or equal to       |
-|       11        | is less than or equal to          |
-|       12        | is                                |
-|       13        | is not                            |
-|       14        | is greater than                   |
-|       15        | is less than                      |
+| 0               | contains                          |
+| 1               | does not contain                  |
+| 2               | starts with                       |
+| 3               | ends with                         |
+| 4               | is                                |
+| 5               | is not                            |
+| 6 (Text Only)   | sounds like                       |
+| 7 (Text Only)   | does not sound like               |
+| 8 (Text Only)   | matches regular expression        |
+| 9 (Text Only)   | does not match regular expression |
+| 10              | is greater than or equal to       |
+| 11              | is less than or equal to          |
+| 12              | is                                |
+| 13              | is not                            |
+| 14              | is greater than                   |
+| 15              | is less than                      |
 
 To search a mixed type like metadata you must search using 4 rules.
 

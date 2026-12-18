@@ -67,7 +67,7 @@ $passphrase = hash('sha256', $user . $key);
 Ampache supports sending your auth parameter to the server using a Bearer Token.
 
 ```text
-GET https://demo.ampache.dev/server/json.server.php?action=handshake&version=6.0.0 HTTP/1.1
+GET https://demo.ampache.dev/server/json.server.php?action=handshake&version=440001 HTTP/1.1
 Authorization: Bearer 000111112233334444455556667777788888899aaaaabbbbcccccdddeeeeeeff
 ```
 
@@ -141,7 +141,23 @@ For JSON
 }
 ```
 
-All future interactions with the Ampache API must include the `AUTHENTICATION_TOKEN` as a `GET` variable named `auth`.
+All future interactions with the Ampache API must include the `AUTHENTICATION_TOKEN`. The preferred way is the `Authorization: Bearer` header. Passing it as a query string parameter named `auth` is deprecated (tokens end up in server logs and browser history) but is still accepted.
+
+#### curl examples
+
+```bash
+# handshake with a username and password
+TIME=$(date +%s)
+KEY=$(printf '%s' 'mypassword' | sha256sum | cut -d' ' -f1)
+PASS=$(printf '%s' "${TIME}${KEY}" | sha256sum | cut -d' ' -f1)
+curl "http://localhost/ampache/server/json.server.php?action=handshake&auth=${PASS}&timestamp=${TIME}&version=440001&user=myuser"
+
+# call a method using the returned token
+curl -H "Authorization: Bearer ${AUTH}" "http://localhost/ampache/server/json.server.php?action=songs&limit=10"
+
+# binary methods (stream, download, get_art) return the file, so save the output
+curl -H "Authorization: Bearer ${AUTH}" -o song.mp3 "http://localhost/ampache/server/json.server.php?action=stream&type=song&id=123"
+```
 
 ## Methods
 
@@ -160,8 +176,6 @@ For more in depth information regarding the different api servers you can view t
 * ping
 * goodbye
 * url_to_song
-* check_parameter
-* message
 
 ### Data Methods
 
@@ -173,14 +187,15 @@ For more in depth information regarding the different api servers you can view t
 * albums
 * album
 * album_songs
-* tags
-* tag
-* tag_artists
-* tag_albums
-* tag_songs
+* genres (alias: tags)
+* genre (alias: tag)
+* genre_artists (alias: tag_artists)
+* genre_albums (alias: tag_albums)
+* genre_songs (alias: tag_songs)
 * songs
 * song
 * [advanced_search](/api/api-4/api-advanced-search)
+* search (alias of advanced_search)
 * stats
 * playlists
 * playlist
@@ -215,6 +230,7 @@ For more in depth information regarding the different api servers you can view t
 * license
 * license_songs
 * user
+* users
 * user_create
 * user_update
 * user_delete

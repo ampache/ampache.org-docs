@@ -113,7 +113,7 @@ The following pages will list the available conditions and sort options for each
   * videos
 
 * Methods that return multiple object types return type browses
-  * 'catalog', 'artist', 'album', 'song', 'podcast', 'podcast_episode'
+  * 'root', 'catalog', 'artist', 'album_artist', 'album', 'podcast'
     * browse
   * 'album_artist', 'album', 'artist', 'catalog', 'live_stream', 'playlist', 'podcast_episode', 'podcast', 'share', 'song_artist', 'song', 'video'
     * get_indexes
@@ -138,63 +138,61 @@ For example genre_artists uses the `tag` filter to identify the tag and return a
 
 When you add a conditional parameter you are overwriting any default filter applied by the method.
 
-|      Condition      |                                Browse Types                                 |
-|:-------------------:|:---------------------------------------------------------------------------:|
-|         id          |                     All (excluding `follower` browses)                      |
-|        like         |                     All (excluding `follower` browses)                      |
-|      not_like       |                     All (excluding `follower` browses)                      |
-|        equal        |                     All (excluding `follower` browses)                      |
-|     regex_match     |                     All (excluding `follower` browses)                      |
-|   regex_not_match   |                     All (excluding `follower` browses)                      |
-|     starts_with     |                     All (excluding `follower` browses)                      |
-|   not_starts_with   |                     All (excluding `follower` browses)                      |
-|       add_gt        |                   album,artist,podcast_episode,song,video                   |
-|       add_lt        |                   album,artist,podcast_episode,song,video                   |
-|    album_artist     |                                   artist                                    |
-|     song_artist     |                                   artist                                    |
-|       artist        |                                 album,song                                  |
-|    album_artist     |                                    album                                    |
-|     song_artist     |                                    album                                    |
-|       catalog       |         album,artist,live_stream,podcast_episode,podcast,song,video         |
-|   catalog_enabled   |         album,artist,live_stream,podcast_episode,podcast,song,video         |
-|    user_catalog     |         album,artist,live_stream,podcast_episode,podcast,song,video         |
-|      user_flag      | album,artist,live_stream,podcast_episode,podcast,song,video,playlist_search |
-|     user_rating     | album,artist,live_stream,podcast_episode,podcast,song,video,playlist_search |
-|        label        |                                   artist                                    |
-|        genre        |                        album,artist,genre,song,video                        |
-|      unplayed       |                  album,artist,podcast_episode,podcast,song                  |
-|      update_gt      |                           album,artist,song,video                           |
-|      update_lt      |                           album,artist,song,video                           |
-|       enabled       |                                catalog,song                                 |
-|     gather_type     |                                   catalog                                   |
-|    gather_types     |                                   catalog                                   |
-|        user         |                           catalog,follower,share                            |
-|       to_user       |                                  follower                                   |
-|       hidden        |                                    genre                                    |
-|     object_type     |                                    genre                                    |
-|   not_starts_with   |                               genre,playlist                                |
-|    playlist_open    |                                  playlist                                   |
-|    playlist_type    |                                  playlist                                   |
-|    playlist_user    |                                  playlist                                   |
-| hide_dupe_smartlist |                            Invalid array length                             |
-|      smartlist      |                               playlist_search                               |
-|       podcast       |                               podcast_episode                               |
-|       object        |                                    share                                    |
-|     object_type     |                                    share                                    |
-|    creation_date    |                                    share                                    |
-|   lastvisit_date    |                                    share                                    |
-|       counter       |                                    share                                    |
-|     max_counter     |                                    share                                    |
-|    allow_stream     |                                    share                                    |
-|   allow_download    |                                    share                                    |
-|       expire        |                                    share                                    |
-|        album        |                                    song                                     |
-|     album_disk      |                                    song                                     |
-|        disk         |                                    song                                     |
-|       license       |                                    song                                     |
-|        top50        |                                    song                                     |
-|       access        |                                    user                                     |
-|      disabled       |                                    user                                     |
+| Condition           | Browse Types                                                                         |
+|:-------------------:|:------------------------------------------------------------------------------------:|
+| id                  | All (excluding `follower` and `share` browses)                                       |
+| like                | All (excluding `follower` and `share` browses)                                       |
+| not_like            | All (excluding `follower` and `share` browses)                                       |
+| equal               | All (excluding `follower` and `share` browses)                                       |
+| regex_match         | All (excluding `follower` and `share` browses)                                       |
+| regex_not_match     | All (excluding `follower` and `share` browses)                                       |
+| starts_with         | All (excluding `follower` and `share` browses)                                       |
+| not_starts_with     | All (excluding `follower` and `share` browses)                                       |
+| alpha_match         | All (excluding `follower` and `share` browses)                                       |
+| exact_match         | All (excluding `follower` and `share` browses)                                       |
+| add_gt              | album,artist,podcast_episode,song,video                                              |
+| add_lt              | album,artist,podcast_episode,song,video                                              |
+| album_artist        | artist                                                                               |
+| song_artist         | artist                                                                               |
+| artist              | album,song                                                                           |
+| album_artist        | album                                                                                |
+| song_artist         | album                                                                                |
+| catalog             | album,artist,live_stream,podcast_episode,podcast,song,video                          |
+| catalog_enabled     | album,artist,live_stream,podcast_episode,podcast,song,video                          |
+| user_catalog        | album,artist,live_stream,podcast_episode,podcast,song,video                          |
+| user_flag           | album,artist,live_stream,podcast_episode,podcast,song,video,playlist,playlist_search |
+| user_rating         | album,artist,live_stream,podcast_episode,podcast,song,video,playlist,playlist_search |
+| label               | artist                                                                               |
+| genre               | album,artist,genre,song,video                                                        |
+| tag                 | album,artist,genre,song,video                                                        |
+| no_genre            | album,artist,song,video                                                              |
+| no_tag              | album,artist,song,video                                                              |
+| unplayed            | album,artist,podcast_episode,podcast,song                                            |
+| update_gt           | album,artist,song,video                                                              |
+| update_lt           | album,artist,song,video                                                              |
+| enabled             | catalog,song                                                                         |
+| gather_type         | catalog                                                                              |
+| gather_types        | catalog                                                                              |
+| user                | catalog                                                                              |
+| follow_user         | follower                                                                             |
+| hidden              | genre,license                                                                        |
+| object_type         | genre                                                                                |
+| not_starts_with     | genre,playlist                                                                       |
+| playlist_open       | playlist,playlist_search                                                             |
+| playlist_type       | playlist,playlist_search                                                             |
+| playlist_user       | playlist,playlist_search                                                             |
+| hide_dupe_smartlist | playlist_search                                                                      |
+| smartlist           | playlist_search                                                                      |
+| podcast             | podcast_episode                                                                      |
+| album               | song                                                                                 |
+| album_disk          | song                                                                                 |
+| disk                | song                                                                                 |
+| license             | song                                                                                 |
+| top50               | song                                                                                 |
+| access              | user                                                                                 |
+| disabled            | user                                                                                 |
+
+**NOTE** On a `follower` browse `follow_user` returns the accounts following that user. The `user` filter is also accepted there but is version dependent: Ampache7 returns the account itself as the follower, Ampache8 returns the accounts that user follows. Avoid `user` on `follower` browses if you need to support both.
 
 ## Available sort... sorts
 

@@ -11,11 +11,11 @@ simple XML (and JSON!) documents. This was originally created for use by [Amarok
 but there is no reason it couldn't be used to create other front-ends to the Ampache data.
 
 Access to the API is controlled by the Internal [Access Control Lists](/docs/configuration/acl).
-Currently all requests are limited to a maximum of 5000 results for performance reasons. To get additional results
-pass offset as an additional parameter.
+By default requests return a maximum of 5000 results (the default `limit`). To get additional results
+pass offset as an additional parameter, or pass `limit=none` to return all the matching results.
 
 If you have any questions or requests for this API please submit a [Feature Request](https://github.com/ampache/ampache/issues/new?assignees=&labels=&template=feature_request.md&title=%5BFeature+Request%5D).
-All dates in the API calls should be passed as [ISO 8601](http://en.wikipedia.org/wiki/ISO_8601) dates.
+The `add` and `update` filters take [ISO 8601](http://en.wikipedia.org/wiki/ISO_8601) dates. Timestamps such as the handshake `timestamp`, the `date` in `record_play`, `scrobble` and bookmarks, and `since` in the timelines are UNIX time.
 
 ## API Changelog
 
@@ -57,13 +57,15 @@ http://localhost/ampache/server/xml.server.php?action=handshake&auth=PASSPHRASE&
 
 ### Api Key
 
-The key that must be passed to Ampache is the API Key generated for a specific user (none by default, only the administrator can generate one). Then call the following URL (localhost/ampache is the location of your Ampache installation):
+The key that must be passed to Ampache is the API Key generated for a specific user (new accounts get one when `user_create_apikey` is enabled, which is the default; only an administrator can generate a new one from the user's page). Then call the following URL (localhost/ampache is the location of your Ampache installation):
 
 ```URL
 http://localhost/ampache/server/xml.server.php?action=handshake&auth=API_KEY&version=5.5.3
 ```
 
-If you are using Ampache 4.0.0 and higher; the key can be passed to Ampache using `SHA256(USER+KEY)` where `KEY` is `SHA256('APIKEY')`. Below is a PHP example
+Send the API key as `auth` without a `user` parameter. If you send a `user`, the server expects the password passphrase described above instead.
+
+The key can also be sent hashed, so it never travels in the clear. The value is `SHA256(USER+KEY)` where `KEY` is `SHA256('APIKEY')`, still sent as `auth` with no `user` parameter. Below is a PHP example
 
 ```PHP
 $user = 'username';
@@ -71,13 +73,31 @@ $key = hash('sha256', 'myapikey');
 $passphrase = hash('sha256', $user . $key);
 ```
 
+### Example handshake request
+
+Request parameters can be sent in the query string or as a `POST` form body.
+
+```bash
+TIME=$(date +%s)
+KEY=$(printf '%s' 'mypassword' | sha256sum | cut -d' ' -f1)
+PASSPHRASE=$(printf '%s%s' "$TIME" "$KEY" | sha256sum | cut -d' ' -f1)
+
+curl "http://localhost/ampache/server/json.server.php?action=handshake&auth=$PASSPHRASE&timestamp=$TIME&version=5.5.6&user=myuser"
+```
+
+The `timestamp` must be within 30 minutes of the server time.
+
 ## HTTP Header Authentication
 
-Ampache supports sending your auth parameter to the server using a Bearer Token.
+Ampache supports sending your auth value (API key or session token) to the server using a Bearer Token instead of the `auth` query parameter. Sending `auth` in the query string still works but is deprecated because the token ends up in logs and browser history.
 
 ```text
-GET https://demo.ampache.dev/server/json.server.php?action=handshake&version=6.0.0 HTTP/1.1
+GET https://demo.ampache.dev/server/json.server.php?action=handshake&version=5.5.6 HTTP/1.1
 Authorization: Bearer 000111112233334444455556667777788888899aaaaabbbbcccccdddeeeeeeff
+```
+
+```bash
+curl -H "Authorization: Bearer $AUTH" "http://localhost/ampache/server/json.server.php?action=ping"
 ```
 
 ### Other handshake-related stuff
@@ -150,7 +170,7 @@ For JSON
 }
 ```
 
-All future interactions with the Ampache API must include the `AUTHENTICATION_TOKEN` as a `GET` variable named `auth`.
+All future interactions with the Ampache API must include the `AUTHENTICATION_TOKEN`, either as the `auth` parameter or in an `Authorization: Bearer` header.
 
 ## Methods
 
@@ -185,6 +205,7 @@ All Non-Data methods return HTTP 200 responses
 All Data methods return HTTP 200 responses
 
 * [advanced_search](/api/api-5/api-advanced-search)
+* search (alias of advanced_search)
 * stats
 * get_indexes **Api4+**
 * get_similar **Api4+**
@@ -259,6 +280,7 @@ All Data methods return HTTP 200 responses
 * user
 * user_create **Api4+**
 * user_update **Api4+**
+* user_edit **Api5+** (alias of user_update)
 * user_delete **Api4+**
 * user_preference **Api5+**
 * system_preferences **Api5+**
@@ -276,6 +298,11 @@ All Data methods return HTTP 200 responses
 ### Binary Data Methods
 
 All binary methods will not return XML/JSON responses. they will either return the requested file/data or an HTTP error code.
+
+```bash
+curl -o song.mp3 "http://localhost/ampache/server/json.server.php?action=stream&type=song&id=123&format=raw" -H "Authorization: Bearer $AUTH"
+curl -o art.jpg "http://localhost/ampache/server/json.server.php?action=get_art&type=album&id=45" -H "Authorization: Bearer $AUTH"
+```
 
 @return (HTTP 200 OK)
 
@@ -314,13 +341,13 @@ For the purpose of this example the Ampache host is 'localhost' and the path to 
 XML
 
 ```URL
-http://localhost/ampache/server/xml.server.php?action=tags&auth=1234567890123456789012345678901&filter=Rock
+http://localhost/ampache/server/xml.server.php?action=genres&auth=1234567890123456789012345678901&filter=Rock
 ```
 
 JSON
 
 ```URL
-http://localhost/ampache/server/json.server.php?action=tags&auth=1234567890123456789012345678901&filter=Rock
+http://localhost/ampache/server/json.server.php?action=genres&auth=1234567890123456789012345678901&filter=Rock
 ```
 
 ### Requesting all song titles, with an offset of 5000
