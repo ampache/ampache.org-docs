@@ -21,7 +21,7 @@ This is the function that handles verifying a new handshake Takes a timestamp, a
 | 'timestamp' | integer | UNIXTIME() (Timestamp used in seed of password hash. Required if login/password authentication) |      YES |
 | 'version'   | string  | $version (API Version that the application understands, `350001` or higher)                     |      YES |
 
-The timestamp must be within 30 minutes of the server time. See [API3](/api/api-3/api-3) for a curl example.
+The timestamp must be within 30 minutes of the server time. See [API3](/api/api-3) for a curl example.
 
 Failures:
 
