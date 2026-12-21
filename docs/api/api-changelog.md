@@ -44,6 +44,9 @@ description: "API Changelog"
   * Return `art` and `has_art`, as albums and artists do
 * `collection` objects (API8)
   * Return `art` beside `has_art`
+* `collection_add`, `collection_items` (API8)
+  * A collection can hold a `smartlist`, added as `smart_<id>` or `<id>`, and returned under `contents`
+  * `collection_add` takes optional `contents`: `1` adds the items inside a container instead: an artist's albums or disks, a label's artists, a folder's child folders and media, and the songs of the rest
 * Existing objects return more of their own properties (API6 and API8)
   * `playlist`: `creation_date`
   * `song`: `addition_time`, `update_time`, `skipcount`
@@ -87,7 +90,7 @@ description: "API Changelog"
 * `catalogs` (API6, API8)
   * `sort` is applied, as the docs already said
 * `ping`, `handshake` (API5, API6)
-  * `version` and `api` report the version of the API requested
+  * `version` and `api` report the version of the API requested, numeric when the client sent a numeric `version`
 * `stream` (API4, API5, API6)
   * The redirect carries the user session, as `download` does
 * `stream`, `download`, `get_art` (API5, API6)
