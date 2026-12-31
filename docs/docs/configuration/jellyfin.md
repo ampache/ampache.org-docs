@@ -71,3 +71,11 @@ curl -i https://demo.ampache.dev/jellyfin/System/Ping
 ```
 
 A working setup returns `200`.
+
+If a client accepts your password and then fails to load anything, or QuickConnect fails on the client straight away, Apache is probably not passing the `Authorization` header to PHP. This happens with a hand-written PHP-FPM or CGI setup.
+
+Add this to your vhost and reload Apache:
+
+```conf
+SetEnvIfNoCase ^Authorization$ "(.+)" HTTP_AUTHORIZATION=$1
+```

@@ -257,6 +257,14 @@ In your server conf you can bypass that security measure by enabling `ap_trust_c
 </Directory>
 ```
 
+PHP-FPM and CGI do not receive the `Authorization` header unless Apache is told to pass it, and Jellyfin clients and Bearer tokens need it.
+
+Debian's packaged config (`a2enconf php8.5-fpm`) already does this. If you wrote your own `SetHandler`/`ProxyPassMatch` directive, add this to your vhost:
+
+```conf
+SetEnvIfNoCase ^Authorization$ "(.+)" HTTP_AUTHORIZATION=$1
+```
+
 Catalog updates report progress over Server-Sent Events, which Apache's `mod_proxy_fcgi` buffers by default: progress arrives all at once when the scan finishes instead of live, or not at all until the connection times out.
 
 Add `flushpackets=on` to the same php-fpm worker your `SetHandler`/`ProxyPassMatch` directive already connects through:
